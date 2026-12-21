@@ -1,0 +1,26 @@
+.login-feature {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-top: 18px;
+}
+
+.login-feature i {
+  color: #d4a017;
+  font-size: 1.2rem;
+}
+
+.login-card .form-control {
+  border-radius: 10px;
+  min-height: 46px;
+}
+
+.login-card .btn-navy {
+  width: 100%;
+  min-height: 46px;
+}
+
+.brand-mark {
+  width: 56px;
+  height: 56px;
+}

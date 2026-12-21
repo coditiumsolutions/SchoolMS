@@ -1,0 +1,46 @@
+@model AttendanceMarkViewModel
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/Teacher/Dashboard">Dashboard</a></li>
+        <li class="breadcrumb-item">Attendance</li>
+        <li class="breadcrumb-item active">Mark Student Attendance</li>
+    </ol>
+</nav>
+
+<div class="page-head">
+    <div>
+        <h1>Mark Student Attendance</h1>
+        <p>Record today's attendance for your assigned class.</p>
+    </div>
+</div>
+
+<div class="table-card">
+    <form data-demo-save="Attendance saved in demo mode.">
+        <div class="toolbar">
+            <select class="form-select"><option>Grade 8 - A</option><option>Grade 9 - A</option></select>
+            <input class="form-control" value="@Model.Date" />
+        </div>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr><th>Admission No</th><th>Student</th><th>Present</th><th>Absent</th><th>Late</th><th>Leave</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var student in Model.Students)
+                    {
+                        <tr>
+                            <td>@student.RollNo</td>
+                            <td>@student.Name</td>
+                            <td><input type="radio" name="att-@student.RollNo" @(student.Status == "Present" ? "checked" : null) /></td>
+                            <td><input type="radio" name="att-@student.RollNo" @(student.Status == "Absent" ? "checked" : null) /></td>
+                            <td><input type="radio" name="att-@student.RollNo" @(student.Status == "Late" ? "checked" : null) /></td>
+                            <td><input type="radio" name="att-@student.RollNo" @(student.Status == "Leave" ? "checked" : null) /></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <button class="btn btn-navy" type="submit">Save Attendance</button>
+    </form>
+</div>

@@ -1,0 +1,161 @@
+@{
+    var active = ViewData["ActiveMenu"]?.ToString() ?? "";
+    string Open(params string[] keys) => keys.Contains(active) ? "open" : "";
+    string Act(string key) => active == key ? "active" : "";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - SchoolMS Admin</title>
+    <link rel="icon" href="~/images/logo.svg" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="app-sidebar" id="appSidebar">
+            <div class="sidebar-brand">
+                <img src="~/images/logo.svg" alt="SchoolMS" />
+                <div>
+                    <strong>SchoolMS</strong>
+                    <span>Admin Portal</span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="menu-label">Dashboard</div>
+                <a class="menu-link @Act("Dashboard")" href="/Admin/Dashboard"><i class="bi bi-speedometer2"></i> Dashboard Overview</a>
+
+                <div class="menu-group @Open("Schools","Branches","AcademicSessions","Classes","Sections","Subjects")">
+                    <button class="menu-group-btn" type="button"><i class="bi bi-building"></i> School Management <i class="bi bi-chevron-down"></i></button>
+                    <div class="submenu">
+                        <a class="@Act("Schools")" href="/Admin/Schools"><i class="bi bi-bank"></i> Schools</a>
+                        <a class="@Act("Branches")" href="/Admin/Branches"><i class="bi bi-diagram-3"></i> Branches</a>
+                        <a class="@Act("AcademicSessions")" href="/Admin/AcademicSessions"><i class="bi bi-calendar3"></i> Academic Sessions</a>
+                        <a class="@Act("Classes")" href="/Admin/Classes"><i class="bi bi-easel"></i> Classes</a>
+                        <a class="@Act("Sections")" href="/Admin/Sections"><i class="bi bi-grid-3x3-gap"></i> Sections</a>
+                        <a class="@Act("Subjects")" href="/Admin/Subjects"><i class="bi bi-book"></i> Subjects</a>
+                    </div>
+                </div>
+
+                <div class="menu-group @Open("Users","Roles","UserRoles","Employees","Departments","Designations")">
+                    <button class="menu-group-btn" type="button"><i class="bi bi-people"></i> User & Staff Management <i class="bi bi-chevron-down"></i></button>
+                    <div class="submenu">
+                        <a class="@Act("Users")" href="/Admin/Users"><i class="bi bi-person-gear"></i> Users</a>
+                        <a class="@Act("Roles")" href="/Admin/Roles"><i class="bi bi-shield-lock"></i> Roles</a>
+                        <a class="@Act("UserRoles")" href="/Admin/UserRoles"><i class="bi bi-person-check"></i> User Roles</a>
+                        <a class="@Act("Employees")" href="/Admin/Employees"><i class="bi bi-person-badge"></i> Employees</a>
+                        <a class="@Act("Departments")" href="/Admin/Departments"><i class="bi bi-diagram-2"></i> Departments</a>
+                        <a class="@Act("Designations")" href="/Admin/Designations"><i class="bi bi-award"></i> Designations</a>
+                    </div>
+                </div>
+
+                <div class="menu-group @Open("Students","Admissions","StudentEnrollments","Guardians","StudentGuardians")">
+                    <button class="menu-group-btn" type="button"><i class="bi bi-mortarboard"></i> Student Management <i class="bi bi-chevron-down"></i></button>
+                    <div class="submenu">
+                        <a class="@Act("Students")" href="/Admin/Students"><i class="bi bi-person"></i> Students</a>
+                        <a class="@Act("Admissions")" href="/Admin/Admissions"><i class="bi bi-person-plus"></i> Student Admission</a>
+                        <a class="@Act("StudentEnrollments")" href="/Admin/StudentEnrollments"><i class="bi bi-journal-check"></i> Student Enrollment</a>
+                        <a class="@Act("Guardians")" href="/Admin/Guardians"><i class="bi bi-people"></i> Guardians</a>
+                        <a class="@Act("StudentGuardians")" href="/Admin/StudentGuardians"><i class="bi bi-link-45deg"></i> Student Guardians</a>
+                    </div>
+                </div>
+
+                <div class="menu-group @Open("FeeCategories","FeeStructures","StudentFees","FeeVouchers","FeePayments")">
+                    <button class="menu-group-btn" type="button"><i class="bi bi-cash-stack"></i> Fee Management <i class="bi bi-chevron-down"></i></button>
+                    <div class="submenu">
+                        <a class="@Act("FeeCategories")" href="/Admin/FeeCategories"><i class="bi bi-tags"></i> Fee Categories</a>
+                        <a class="@Act("FeeStructures")" href="/Admin/FeeStructures"><i class="bi bi-cash-coin"></i> Fee Structures</a>
+                        <a class="@Act("StudentFees")" href="/Admin/StudentFees"><i class="bi bi-receipt"></i> Student Fees</a>
+                        <a class="@Act("FeeVouchers")" href="/Admin/FeeVouchers"><i class="bi bi-file-earmark-text"></i> Fee Vouchers</a>
+                        <a class="@Act("FeePayments")" href="/Admin/FeePayments"><i class="bi bi-credit-card"></i> Fee Payments</a>
+                    </div>
+                </div>
+
+                <div class="menu-group @Open("StudentAttendance","StaffAttendance")">
+                    <button class="menu-group-btn" type="button"><i class="bi bi-calendar-check"></i> Attendance <i class="bi bi-chevron-down"></i></button>
+                    <div class="submenu">
+                        <a class="@Act("StudentAttendance")" href="/Admin/StudentAttendance"><i class="bi bi-calendar2-week"></i> Student Attendance</a>
+                        <a class="@Act("StaffAttendance")" href="/Admin/StaffAttendance"><i class="bi bi-person-check"></i> Staff Attendance</a>
+                    </div>
+                </div>
+
+                <div class="menu-group @Open("Exams","ExamSubjects","ExamResults")">
+                    <button class="menu-group-btn" type="button"><i class="bi bi-journal-text"></i> Examination <i class="bi bi-chevron-down"></i></button>
+                    <div class="submenu">
+                        <a class="@Act("Exams")" href="/Admin/Exams"><i class="bi bi-journal"></i> Exams</a>
+                        <a class="@Act("ExamSubjects")" href="/Admin/ExamSubjects"><i class="bi bi-journal-plus"></i> Exam Subjects</a>
+                        <a class="@Act("ExamResults")" href="/Admin/ExamResults"><i class="bi bi-clipboard-data"></i> Exam Results</a>
+                    </div>
+                </div>
+
+                <div class="menu-group @Open("Timetables","TimetablePeriods")">
+                    <button class="menu-group-btn" type="button"><i class="bi bi-table"></i> Timetable <i class="bi bi-chevron-down"></i></button>
+                    <div class="submenu">
+                        <a class="@Act("Timetables")" href="/Admin/Timetables"><i class="bi bi-calendar-week"></i> Class Timetables</a>
+                        <a class="@Act("TimetablePeriods")" href="/Admin/TimetablePeriods"><i class="bi bi-clock"></i> Timetable Periods</a>
+                    </div>
+                </div>
+
+                <div class="menu-group @Open("Announcements","Notifications","Transport","LibraryBooks","BookIssues","Expenses")">
+                    <button class="menu-group-btn" type="button"><i class="bi bi-grid"></i> Other Management <i class="bi bi-chevron-down"></i></button>
+                    <div class="submenu">
+                        <a class="@Act("Announcements")" href="/Admin/Announcements"><i class="bi bi-megaphone"></i> Announcements</a>
+                        <a class="@Act("Notifications")" href="/Admin/Notifications"><i class="bi bi-bell"></i> Notifications</a>
+                        <a class="@Act("Transport")" href="/Admin/Transport"><i class="bi bi-bus-front"></i> Transport</a>
+                        <a class="@Act("LibraryBooks")" href="/Admin/LibraryBooks"><i class="bi bi-bookshelf"></i> Library Books</a>
+                        <a class="@Act("BookIssues")" href="/Admin/BookIssues"><i class="bi bi-journal-arrow-up"></i> Book Issues</a>
+                        <a class="@Act("Expenses")" href="/Admin/Expenses"><i class="bi bi-wallet2"></i> Expenses</a>
+                    </div>
+                </div>
+
+                <div class="menu-label">System</div>
+                <a class="menu-link @Act("Profile")" href="/Admin/Profile"><i class="bi bi-person-circle"></i> My Profile</a>
+                <a class="menu-link @Act("ChangePassword")" href="/Admin/ChangePassword"><i class="bi bi-key"></i> Change Password</a>
+                <a class="menu-link" href="/Account/Logout"><i class="bi bi-box-arrow-right"></i> Logout</a>
+            </nav>
+        </aside>
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+        <header class="app-header">
+            <div class="header-left">
+                <button class="icon-btn mobile-toggle" id="sidebarToggle" type="button"><i class="bi bi-list"></i></button>
+                <img src="~/images/logo.svg" alt="SchoolMS" width="36" height="36" />
+                <div>
+                    <strong>Crescent International School</strong>
+                    <div class="muted small">Admin Dashboard</div>
+                </div>
+            </div>
+            <div class="header-right">
+                <span class="session-chip"><i class="bi bi-calendar3"></i> Session 2026-2027</span>
+                <a class="icon-btn" href="/Admin/Notifications" title="Notifications"><i class="bi bi-bell"></i><span class="dot"></span></a>
+                <div class="dropdown">
+                    <button class="user-chip dropdown-toggle" data-bs-toggle="dropdown" type="button">
+                        <span class="avatar">SA</span>
+                        <span class="d-none d-md-inline">System Admin</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="/Admin/Profile">My Profile</a></li>
+                        <li><a class="dropdown-item" href="/Admin/ChangePassword">Change Password</a></li>
+                        <li><hr class="dropdown-divider" /></li>
+                        <li><a class="dropdown-item" href="/Account/Logout">Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <main class="app-main">
+            @RenderBody()
+        </main>
+    </div>
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastWrap"></div>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/lib/chart.js/chart.umd.min.js"></script>
+    <script src="~/js/charts.js" asp-append-version="true"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

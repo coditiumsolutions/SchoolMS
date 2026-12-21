@@ -1,0 +1,49 @@
+@model ProgressReportViewModel
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/Student/Dashboard">Dashboard</a></li>
+        <li class="breadcrumb-item">Examinations</li>
+        <li class="breadcrumb-item active">Progress Report</li>
+    </ol>
+</nav>
+
+<div class="page-head">
+    <div>
+        <h1>Progress Report</h1>
+        <p>First Term Examination · Session @Model.Session</p>
+    </div>
+</div>
+
+<div class="form-card mb-3">
+    <div class="row g-3">
+        <div class="col-md-3"><div class="muted">Student</div><strong>@Model.StudentName</strong></div>
+        <div class="col-md-3"><div class="muted">Class</div><strong>@Model.ClassName</strong></div>
+        <div class="col-md-3"><div class="muted">Roll No</div><strong>@Model.RollNo</strong></div>
+        <div class="col-md-3"><div class="muted">Overall</div><strong>@Model.Percentage · Grade @Model.OverallGrade</strong></div>
+    </div>
+</div>
+
+<div class="table-card mb-3">
+    <div class="table-responsive">
+        <table class="table">
+            <thead><tr><th>Subject</th><th>Total</th><th>Obtained</th><th>Grade</th></tr></thead>
+            <tbody>
+                @foreach (var subject in Model.Subjects)
+                {
+                    <tr>
+                        <td>@subject.Subject</td>
+                        <td>@subject.Total</td>
+                        <td>@subject.Obtained</td>
+                        <td>@subject.Grade</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="panel-card">
+    <h2>Teacher Remarks</h2>
+    <p class="mb-0 mt-2">@Model.Remarks</p>
+</div>

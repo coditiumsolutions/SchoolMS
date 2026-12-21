@@ -1,0 +1,42 @@
+@model AttendanceSummaryViewModel
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/Student/Dashboard">Dashboard</a></li>
+        <li class="breadcrumb-item">Attendance</li>
+        <li class="breadcrumb-item active">Attendance Summary</li>
+    </ol>
+</nav>
+
+<div class="page-head">
+    <div>
+        <h1>Attendance Summary</h1>
+        <p>Your attendance performance for session 2026-2027.</p>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3"><div class="stat-card"><span>Present</span><h3>@Model.Present</h3></div></div>
+    <div class="col-md-3"><div class="stat-card"><span>Absent</span><h3>@Model.Absent</h3></div></div>
+    <div class="col-md-3"><div class="stat-card"><span>Late / Leave</span><h3>@(Model.Late + Model.Leave)</h3></div></div>
+    <div class="col-md-3"><div class="stat-card"><span>Percentage</span><h3>@Model.Percentage</h3></div></div>
+</div>
+
+<div class="table-card">
+    <div class="table-responsive">
+        <table class="table">
+            <thead><tr><th>Month</th><th>Working Days</th><th>Present</th><th>Percentage</th></tr></thead>
+            <tbody>
+                @foreach (var month in Model.Months)
+                {
+                    <tr>
+                        <td>@month.Month</td>
+                        <td>@month.WorkingDays</td>
+                        <td>@month.Present</td>
+                        <td>@month.Percentage</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,119 @@
+@model StudentDashboardViewModel
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item active">Dashboard Overview</li>
+    </ol>
+</nav>
+
+<div class="page-head">
+    <div>
+        <h1>Student Dashboard</h1>
+        <p>Welcome back, Ahmed Raza. Here is your academic snapshot.</p>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    @foreach (var stat in Model.Stats)
+    {
+        <div class="col-xl-4 col-md-6">
+            <div class="stat-card">
+                <div class="icon-wrap tone-@stat.Tone"><i class="bi @stat.Icon"></i></div>
+                <span>@stat.Label</span>
+                <h3>@stat.Value</h3>
+                <small>@stat.Hint</small>
+            </div>
+        </div>
+    }
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="table-card mb-3">
+            <div class="card-head">
+                <h2>@Model.WeeklyTimetable.Title</h2>
+                <a href="@Model.WeeklyTimetable.LinkUrl">@Model.WeeklyTimetable.LinkText</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead><tr>@foreach (var col in Model.WeeklyTimetable.Columns) { <th>@col</th> }</tr></thead>
+                    <tbody>
+                    @foreach (var row in Model.WeeklyTimetable.Rows)
+                    {
+                        <tr>@foreach (var cell in row) { <td>@cell</td> }</tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="table-card h-100">
+                    <div class="card-head">
+                        <h2>@Model.RecentAttendance.Title</h2>
+                        <a href="@Model.RecentAttendance.LinkUrl">@Model.RecentAttendance.LinkText</a>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead><tr>@foreach (var col in Model.RecentAttendance.Columns) { <th>@col</th> }</tr></thead>
+                            <tbody>
+                            @foreach (var row in Model.RecentAttendance.Rows)
+                            {
+                                <tr>@foreach (var cell in row) { <td>@cell</td> }</tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="table-card h-100">
+                    <div class="card-head">
+                        <h2>@Model.LatestResults.Title</h2>
+                        <a href="@Model.LatestResults.LinkUrl">@Model.LatestResults.LinkText</a>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead><tr>@foreach (var col in Model.LatestResults.Columns) { <th>@col</th> }</tr></thead>
+                            <tbody>
+                            @foreach (var row in Model.LatestResults.Rows)
+                            {
+                                <tr>@foreach (var cell in row) { <td>@cell</td> }</tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="panel-card mb-3">
+            <div class="card-head"><h2>Fee Payment Summary</h2></div>
+            <p class="muted">Total Fee</p>
+            <h3>@Model.TotalFee</h3>
+            <div class="progress mb-3" style="height:10px;">
+                <div class="progress-bar bg-success" style="width:@Model.PaidPercent%"></div>
+            </div>
+            <div class="d-flex justify-content-between"><span>Paid</span><strong>@Model.PaidFee</strong></div>
+            <div class="d-flex justify-content-between"><span>Outstanding</span><strong>@Model.OutstandingFee</strong></div>
+        </div>
+        <div class="table-card">
+            <div class="card-head">
+                <h2>@Model.Announcements.Title</h2>
+                <a href="@Model.Announcements.LinkUrl">@Model.Announcements.LinkText</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead><tr>@foreach (var col in Model.Announcements.Columns) { <th>@col</th> }</tr></thead>
+                    <tbody>
+                    @foreach (var row in Model.Announcements.Rows)
+                    {
+                        <tr>@foreach (var cell in row) { <td>@cell</td> }</tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

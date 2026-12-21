@@ -1,0 +1,43 @@
+@model MarksEntryViewModel
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/Teacher/Dashboard">Dashboard</a></li>
+        <li class="breadcrumb-item">Examinations</li>
+        <li class="breadcrumb-item active">Enter Student Marks</li>
+    </ol>
+</nav>
+
+<div class="page-head">
+    <div>
+        <h1>Enter Student Marks</h1>
+        <p>@Model.Exam · @Model.ClassName · @Model.Subject</p>
+    </div>
+</div>
+
+<div class="table-card">
+    <form data-demo-save="Marks saved in demo mode.">
+        <div class="toolbar">
+            <select class="form-select"><option>@Model.Exam</option><option>Mid Term Examination</option></select>
+            <select class="form-select"><option>@Model.ClassName</option><option>Grade 9-A</option></select>
+            <select class="form-select"><option>@Model.Subject</option></select>
+        </div>
+        <div class="table-responsive">
+            <table class="table">
+                <thead><tr><th>Admission No</th><th>Student</th><th>Max Marks</th><th>Obtained</th></tr></thead>
+                <tbody>
+                    @foreach (var student in Model.Students)
+                    {
+                        <tr>
+                            <td>@student.RollNo</td>
+                            <td>@student.Name</td>
+                            <td>@student.MaxMarks</td>
+                            <td><input class="form-control" type="number" value="@student.Obtained" min="0" max="@student.MaxMarks" /></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <button class="btn btn-navy" type="submit">Save Marks</button>
+    </form>
+</div>

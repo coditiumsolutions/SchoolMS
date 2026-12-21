@@ -1,0 +1,119 @@
+@{
+    var active = ViewData["ActiveMenu"]?.ToString() ?? "";
+    string Open(params string[] keys) => keys.Contains(active) ? "open" : "";
+    string Act(string key) => active == key ? "active" : "";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - SchoolMS Student</title>
+    <link rel="icon" href="~/images/logo.svg" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="app-sidebar" id="appSidebar">
+            <div class="sidebar-brand">
+                <img src="~/images/logo.svg" alt="SchoolMS" />
+                <div>
+                    <strong>SchoolMS</strong>
+                    <span>Student Portal</span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="menu-label">Dashboard</div>
+                <a class="menu-link @Act("Dashboard")" href="/Student/Dashboard"><i class="bi bi-speedometer2"></i> Dashboard Overview</a>
+
+                <div class="menu-group @Open("Profile","MyClass","MySubjects","MyTimetable")">
+                    <button class="menu-group-btn" type="button"><i class="bi bi-mortarboard"></i> My Academic Information <i class="bi bi-chevron-down"></i></button>
+                    <div class="submenu">
+                        <a class="@Act("Profile")" href="/Student/Profile"><i class="bi bi-person"></i> My Profile</a>
+                        <a class="@Act("MyClass")" href="/Student/MyClass"><i class="bi bi-easel"></i> My Class</a>
+                        <a class="@Act("MySubjects")" href="/Student/MySubjects"><i class="bi bi-book"></i> My Subjects</a>
+                        <a class="@Act("MyTimetable")" href="/Student/MyTimetable"><i class="bi bi-calendar-week"></i> My Timetable</a>
+                    </div>
+                </div>
+
+                <div class="menu-group @Open("MyAttendance","AttendanceSummary")">
+                    <button class="menu-group-btn" type="button"><i class="bi bi-calendar-check"></i> Attendance <i class="bi bi-chevron-down"></i></button>
+                    <div class="submenu">
+                        <a class="@Act("MyAttendance")" href="/Student/MyAttendance"><i class="bi bi-calendar2-week"></i> My Attendance</a>
+                        <a class="@Act("AttendanceSummary")" href="/Student/AttendanceSummary"><i class="bi bi-bar-chart"></i> Attendance Summary</a>
+                    </div>
+                </div>
+
+                <div class="menu-group @Open("FeeVouchers","PaymentHistory","OutstandingFees")">
+                    <button class="menu-group-btn" type="button"><i class="bi bi-wallet2"></i> Fees <i class="bi bi-chevron-down"></i></button>
+                    <div class="submenu">
+                        <a class="@Act("FeeVouchers")" href="/Student/FeeVouchers"><i class="bi bi-file-earmark-text"></i> My Fee Vouchers</a>
+                        <a class="@Act("PaymentHistory")" href="/Student/PaymentHistory"><i class="bi bi-credit-card"></i> Payment History</a>
+                        <a class="@Act("OutstandingFees")" href="/Student/OutstandingFees"><i class="bi bi-exclamation-circle"></i> Outstanding Fees</a>
+                    </div>
+                </div>
+
+                <div class="menu-group @Open("ExamSchedule","MyResults","ProgressReport")">
+                    <button class="menu-group-btn" type="button"><i class="bi bi-journal-text"></i> Examinations <i class="bi bi-chevron-down"></i></button>
+                    <div class="submenu">
+                        <a class="@Act("ExamSchedule")" href="/Student/ExamSchedule"><i class="bi bi-calendar-event"></i> Exam Schedule</a>
+                        <a class="@Act("MyResults")" href="/Student/MyResults"><i class="bi bi-clipboard-data"></i> My Results</a>
+                        <a class="@Act("ProgressReport")" href="/Student/ProgressReport"><i class="bi bi-graph-up"></i> Progress Report</a>
+                    </div>
+                </div>
+
+                <div class="menu-group @Open("Announcements","Notifications")">
+                    <button class="menu-group-btn" type="button"><i class="bi bi-chat-dots"></i> Communication <i class="bi bi-chevron-down"></i></button>
+                    <div class="submenu">
+                        <a class="@Act("Announcements")" href="/Student/Announcements"><i class="bi bi-megaphone"></i> Announcements</a>
+                        <a class="@Act("Notifications")" href="/Student/Notifications"><i class="bi bi-bell"></i> Notifications</a>
+                    </div>
+                </div>
+
+                <div class="menu-label">Account</div>
+                <a class="menu-link @Act("ChangePassword")" href="/Student/ChangePassword"><i class="bi bi-key"></i> Change Password</a>
+                <a class="menu-link" href="/Account/Logout"><i class="bi bi-box-arrow-right"></i> Logout</a>
+            </nav>
+        </aside>
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+        <header class="app-header">
+            <div class="header-left">
+                <button class="icon-btn mobile-toggle" id="sidebarToggle" type="button"><i class="bi bi-list"></i></button>
+                <img src="~/images/logo.svg" alt="SchoolMS" width="36" height="36" />
+                <div>
+                    <strong>Crescent International School</strong>
+                    <div class="muted small">Student Dashboard</div>
+                </div>
+            </div>
+            <div class="header-right">
+                <span class="session-chip"><i class="bi bi-calendar3"></i> Session 2026-2027</span>
+                <a class="icon-btn" href="/Student/Notifications" title="Notifications"><i class="bi bi-bell"></i><span class="dot"></span></a>
+                <div class="dropdown">
+                    <button class="user-chip dropdown-toggle" data-bs-toggle="dropdown" type="button">
+                        <span class="avatar">AR</span>
+                        <span class="d-none d-md-inline">Ahmed Raza</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="/Student/Profile">My Profile</a></li>
+                        <li><a class="dropdown-item" href="/Student/ChangePassword">Change Password</a></li>
+                        <li><hr class="dropdown-divider" /></li>
+                        <li><a class="dropdown-item" href="/Account/Logout">Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <main class="app-main">
+            @RenderBody()
+        </main>
+    </div>
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastWrap"></div>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

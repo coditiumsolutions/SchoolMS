@@ -1,0 +1,97 @@
+@model AdminDashboardViewModel
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item active">Dashboard Overview</li>
+    </ol>
+</nav>
+
+<div class="page-head">
+    <div>
+        <h1>Dashboard Overview</h1>
+        <p>School operations summary for session 2026-2027.</p>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    @foreach (var stat in Model.Stats)
+    {
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+                <div class="icon-wrap tone-@stat.Tone"><i class="bi @stat.Icon"></i></div>
+                <span>@stat.Label</span>
+                <h3>@stat.Value</h3>
+                <small>@stat.Hint</small>
+            </div>
+        </div>
+    }
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-6">
+        <div class="panel-card">
+            <div class="card-head"><h2>Monthly Fee Collection</h2></div>
+            <div class="chart-box"><canvas id="feeChart"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="panel-card">
+            <div class="card-head"><h2>Student Attendance Overview</h2></div>
+            <div class="chart-box"><canvas id="attendanceChart"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="panel-card">
+            <div class="card-head"><h2>Student Enrollment Statistics</h2></div>
+            <div class="chart-box"><canvas id="enrollmentChart"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="table-card h-100">
+            <div class="card-head">
+                <h2>@Model.RecentAdmissions.Title</h2>
+                <a href="@Model.RecentAdmissions.LinkUrl">@Model.RecentAdmissions.LinkText</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead><tr>@foreach (var col in Model.RecentAdmissions.Columns) { <th>@col</th> }</tr></thead>
+                    <tbody>
+                    @foreach (var row in Model.RecentAdmissions.Rows)
+                    {
+                        <tr>@foreach (var cell in row) { <td>@cell</td> }</tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="table-card">
+    <div class="card-head">
+        <h2>@Model.RecentPayments.Title</h2>
+        <a href="@Model.RecentPayments.LinkUrl">@Model.RecentPayments.LinkText</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table">
+            <thead><tr>@foreach (var col in Model.RecentPayments.Columns) { <th>@col</th> }</tr></thead>
+            <tbody>
+            @foreach (var row in Model.RecentPayments.Rows)
+            {
+                <tr>@foreach (var cell in row) { <td>@cell</td> }</tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const feeData = @Html.Raw(Model.FeeChartJson);
+        const attendanceData = @Html.Raw(Model.AttendanceChartJson);
+        const enrollmentData = @Html.Raw(Model.EnrollmentChartJson);
+        SchoolCharts.fee("feeChart", feeData);
+        SchoolCharts.attendance("attendanceChart", attendanceData);
+        SchoolCharts.enrollment("enrollmentChart", enrollmentData);
+    </script>
+}

@@ -1,0 +1,36 @@
+@model ProfileViewModel
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="javascript:history.back()">Dashboard</a></li>
+        <li class="breadcrumb-item active">My Profile</li>
+    </ol>
+</nav>
+
+<div class="page-head">
+    <div>
+        <h1>My Profile</h1>
+        <p>Review and update your account information.</p>
+    </div>
+</div>
+
+<div class="form-card">
+    <div class="profile-hero">
+        <span class="avatar" style="width:64px;height:64px;font-size:1.2rem;">@Model.FullName.Substring(0,1)</span>
+        <div>
+            <h2 class="mb-1">@Model.FullName</h2>
+            <div class="muted">@Model.Role · @Model.Identifier</div>
+        </div>
+    </div>
+    <form data-demo-save="Profile saved in demo mode.">
+        <div class="row g-3">
+            <div class="col-md-6"><label class="form-label">Full Name</label><input class="form-control" value="@Model.FullName" /></div>
+            <div class="col-md-6"><label class="form-label">Username</label><input class="form-control" value="@Model.Username" /></div>
+            <div class="col-md-6"><label class="form-label">Email</label><input class="form-control" value="@Model.Email" /></div>
+            <div class="col-md-6"><label class="form-label">Phone</label><input class="form-control" value="@Model.Phone" /></div>
+            <div class="col-md-6"><label class="form-label">Department / Class</label><input class="form-control" value="@Model.DepartmentOrClass" /></div>
+            <div class="col-md-6"><label class="form-label">Address</label><input class="form-control" value="@Model.Address" /></div>
+        </div>
+        <button class="btn btn-navy mt-3" type="submit">Save Changes</button>
+    </form>
+</div>

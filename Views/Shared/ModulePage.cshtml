@@ -1,0 +1,193 @@
+@model ModulePageViewModel
+@using System.Text.Json
+@{
+    string StatusClass(string value)
+    {
+        var key = (value ?? "").Replace(" ", "").ToLowerInvariant();
+        return "badge-status status-" + key;
+    }
+    var statusWords = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+    {
+        "Active","Inactive","Paid","Unpaid","Partial","Present","Absent","Late","Leave","Pending","Approved",
+        "In Review","Completed","Published","Draft","Enrolled","Pass","Fail","Available","Returned","Issued",
+        "Overdue","Current","Closed","Unread","Read","Clear","Low Stock","Issued Out","Maintenance","Scheduled"
+    };
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        @foreach (var item in Model.Breadcrumbs)
+        {
+            if (!string.IsNullOrEmpty(item.Url))
+            {
+                <li class="breadcrumb-item"><a href="@item.Url">@item.Text</a></li>
+            }
+            else
+            {
+                <li class="breadcrumb-item @(item == Model.Breadcrumbs.Last() ? "active" : "")">@item.Text</li>
+            }
+        }
+    </ol>
+</nav>
+
+<div class="page-head">
+    <div>
+        <h1><i class="bi @Model.Icon me-2"></i>@Model.Title</h1>
+        <p>@Model.Subtitle</p>
+    </div>
+    @if (Model.ShowAddButton)
+    {
+        <button class="btn btn-navy" id="btnAdd" data-bs-toggle="modal" data-bs-target="#recordModal">
+            <i class="bi bi-plus-lg"></i> @Model.AddButtonText
+        </button>
+    }
+</div>
+
+<div class="table-card">
+    <div class="toolbar">
+        <input class="form-control" id="moduleSearch" placeholder="@Model.SearchPlaceholder" />
+        @foreach (var filter in Model.Filters)
+        {
+            <select class="form-select" data-filter="@filter.Name">
+                <option value="">All @filter.Label</option>
+                @foreach (var option in filter.Options)
+                {
+                    <option value="@option">@option</option>
+                }
+            </select>
+        }
+    </div>
+
+    <div class="table-responsive">
+        <table class="table align-middle" id="moduleTable">
+            <thead>
+                <tr>
+                    @foreach (var column in Model.Columns)
+                    {
+                        <th>@column</th>
+                    }
+                    @if (Model.ShowActions)
+                    {
+                        <th>Actions</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model.Rows)
+                {
+                    <tr data-record="@JsonSerializer.Serialize(row.Values)">
+                        @foreach (var cell in row.Cells)
+                        {
+                            <td>
+                                @if (statusWords.Contains(cell))
+                                {
+                                    <span class="@StatusClass(cell)">@cell</span>
+                                }
+                                else
+                                {
+                                    @cell
+                                }
+                            </td>
+                        }
+                        @if (Model.ShowActions)
+                        {
+                            <td>
+                                <div class="action-btns">
+                                    <button class="btn btn-soft" type="button" data-action="view" title="View"><i class="bi bi-eye"></i></button>
+                                    @if (Model.AllowEdit)
+                                    {
+                                        <button class="btn btn-soft" type="button" data-action="edit" title="Edit"><i class="bi bi-pencil"></i></button>
+                                    }
+                                    @if (Model.AllowDelete)
+                                    {
+                                        <button class="btn btn-soft" type="button" data-action="delete" title="Delete"><i class="bi bi-trash"></i></button>
+                                    }
+                                </div>
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="pagination-bar">
+        <span id="pageInfo"></span>
+        <div class="d-flex gap-1" id="pager"></div>
+    </div>
+</div>
+
+<div class="modal fade" id="recordModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form id="recordForm">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="recordModalTitle">Add New Record</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        @foreach (var field in Model.FormFields)
+                        {
+                            <div class="col-md-6">
+                                <label class="form-label">@field.Label</label>
+                                @if (field.Type == "select")
+                                {
+                                    <select class="form-select" name="@field.Name">
+                                        <option value="">Select @field.Label</option>
+                                        @foreach (var option in field.Options)
+                                        {
+                                            <option value="@option">@option</option>
+                                        }
+                                    </select>
+                                }
+                                else if (field.Type == "textarea")
+                                {
+                                    <textarea class="form-control" name="@field.Name" rows="3"></textarea>
+                                }
+                                else
+                                {
+                                    <input class="form-control" type="@field.Type" name="@field.Name" />
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-soft" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-navy">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="viewModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">View @Model.Title</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3" id="viewModalBody"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Delete Record</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">This demo action removes the row from the current page only. No database changes are made.</div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-soft" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmDelete">Delete</button>
+            </div>
+        </div>
+    </div>
+</div>

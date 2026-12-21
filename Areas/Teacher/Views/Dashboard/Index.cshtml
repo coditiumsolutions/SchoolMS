@@ -1,0 +1,103 @@
+@model TeacherDashboardViewModel
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item active">Dashboard Overview</li>
+    </ol>
+</nav>
+
+<div class="page-head">
+    <div>
+        <h1>Teacher Dashboard</h1>
+        <p>Welcome back, Ayesha Khan. Here is your teaching overview for today.</p>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    @foreach (var stat in Model.Stats)
+    {
+        <div class="col-xl col-md-6">
+            <div class="stat-card">
+                <div class="icon-wrap tone-@stat.Tone"><i class="bi @stat.Icon"></i></div>
+                <span>@stat.Label</span>
+                <h3>@stat.Value</h3>
+                <small>@stat.Hint</small>
+            </div>
+        </div>
+    }
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="table-card mb-3">
+            <div class="card-head">
+                <h2>@Model.TodaySchedule.Title</h2>
+                <a href="@Model.TodaySchedule.LinkUrl">@Model.TodaySchedule.LinkText</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead><tr>@foreach (var col in Model.TodaySchedule.Columns) { <th>@col</th> }</tr></thead>
+                    <tbody>
+                    @foreach (var row in Model.TodaySchedule.Rows)
+                    {
+                        <tr>@foreach (var cell in row) { <td>@cell</td> }</tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="table-card">
+            <div class="card-head">
+                <h2>@Model.RecentAttendance.Title</h2>
+                <a href="@Model.RecentAttendance.LinkUrl">@Model.RecentAttendance.LinkText</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead><tr>@foreach (var col in Model.RecentAttendance.Columns) { <th>@col</th> }</tr></thead>
+                    <tbody>
+                    @foreach (var row in Model.RecentAttendance.Rows)
+                    {
+                        <tr>@foreach (var cell in row) { <td>@cell</td> }</tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="table-card mb-3">
+            <div class="card-head">
+                <h2>@Model.UpcomingExams.Title</h2>
+                <a href="@Model.UpcomingExams.LinkUrl">@Model.UpcomingExams.LinkText</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead><tr>@foreach (var col in Model.UpcomingExams.Columns) { <th>@col</th> }</tr></thead>
+                    <tbody>
+                    @foreach (var row in Model.UpcomingExams.Rows)
+                    {
+                        <tr>@foreach (var cell in row) { <td>@cell</td> }</tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="table-card">
+            <div class="card-head">
+                <h2>@Model.Announcements.Title</h2>
+                <a href="@Model.Announcements.LinkUrl">@Model.Announcements.LinkText</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead><tr>@foreach (var col in Model.Announcements.Columns) { <th>@col</th> }</tr></thead>
+                    <tbody>
+                    @foreach (var row in Model.Announcements.Rows)
+                    {
+                        <tr>@foreach (var cell in row) { <td>@cell</td> }</tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

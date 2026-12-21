@@ -1,0 +1,32 @@
+## Build results
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa]rtifacts/
+
+## Visual Studio / Rider
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.rsuser
+.idea/
+
+## ASP.NET / local secrets
+appsettings.Development.json
+appsettings.*.local.json
+*.local.json
+secrets.json
+credentials.json
+.env
+.env.*
+!.env.example
+
+## OS
+Thumbs.db
+Desktop.ini
+.DS_Store

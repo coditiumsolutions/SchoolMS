@@ -1,0 +1,53 @@
+@{
+    Layout = "_LoginLayout";
+    ViewData["Title"] = "Login";
+}
+
+<div class="login-wrap">
+    <section class="login-brand">
+        <div>
+            <img class="brand-mark" src="~/images/logo.svg" alt="SchoolMS" />
+            <h1>SchoolMS</h1>
+            <p>A professional school management workspace for administrators, teachers and students.</p>
+            <div class="login-feature"><i class="bi bi-shield-check"></i><div><strong>Secure campus operations</strong><div>Admissions, fees, attendance and examinations in one place.</div></div></div>
+            <div class="login-feature"><i class="bi bi-people"></i><div><strong>Role-based portals</strong><div>Dedicated dashboards for Admin, Teacher and Student users.</div></div></div>
+            <div class="login-feature"><i class="bi bi-graph-up"></i><div><strong>Live academic overview</strong><div>Track enrollment, attendance and fee collection at a glance.</div></div></div>
+        </div>
+        <div>Crescent International School · Session 2026-2027</div>
+    </section>
+    <section class="login-panel">
+        <div class="login-card">
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <img src="~/images/logo.svg" alt="SchoolMS" width="40" height="40" />
+                <div>
+                    <strong>Welcome back</strong>
+                    <div class="muted small">Sign in to continue to SchoolMS</div>
+                </div>
+            </div>
+            <form asp-controller="Account" asp-action="Login" method="post">
+                <div class="mb-3">
+                    <label class="form-label">Username</label>
+                    <input class="form-control" name="username" placeholder="Enter username" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Password</label>
+                    <input class="form-control" type="password" name="password" placeholder="Enter password" required />
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="rememberMe" id="rememberMe" />
+                        <label class="form-check-label" for="rememberMe">Remember Me</label>
+                    </div>
+                    <a href="/Account/ForgotPassword">Forgot Password</a>
+                </div>
+                <button class="btn btn-navy" type="submit">Login</button>
+            </form>
+            <div class="text-center muted my-3">or continue with a demo account</div>
+            <div class="demo-roles">
+                <button type="button" data-role="Admin"><i class="bi bi-shield-lock d-block mb-1"></i>Admin</button>
+                <button type="button" data-role="Teacher"><i class="bi bi-person-workspace d-block mb-1"></i>Teacher</button>
+                <button type="button" data-role="Student"><i class="bi bi-mortarboard d-block mb-1"></i>Student</button>
+            </div>
+        </div>
+    </section>
+</div>
