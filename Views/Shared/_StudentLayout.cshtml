@@ -16,6 +16,35 @@
 </head>
 <body>
     <div class="app-shell">
+        <div class="app-topbars">
+            <header class="app-header">
+                <div class="header-left">
+                    <button class="icon-btn mobile-toggle" id="sidebarToggle" type="button"><i class="bi bi-list"></i></button>
+                    <img src="~/images/logo.svg" alt="SchoolMS" width="36" height="36" />
+                    <div>
+                        <strong>Crescent International School</strong>
+                        <div class="muted small">Student Dashboard</div>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <span class="session-chip"><i class="bi bi-calendar3"></i> Session 2026-2027</span>
+                    <a class="icon-btn" href="/Student/Notifications" title="Notifications"><i class="bi bi-bell"></i><span class="dot"></span></a>
+                    <div class="dropdown">
+                        <button class="user-chip dropdown-toggle" data-bs-toggle="dropdown" type="button">
+                            <span class="avatar">AR</span>
+                            <span class="d-none d-md-inline">Ahmed Raza</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="/Student/Profile">My Profile</a></li>
+                            <li><a class="dropdown-item" href="/Student/ChangePassword">Change Password</a></li>
+                            <li><hr class="dropdown-divider" /></li>
+                            <li><a class="dropdown-item" href="/Account/Logout">Logout</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </header>
+            <partial name="_StudentSubnav" />
+        </div>
         <aside class="app-sidebar" id="appSidebar">
             <div class="sidebar-brand">
                 <img src="~/images/logo.svg" alt="SchoolMS" />
@@ -78,33 +107,6 @@
             </nav>
         </aside>
         <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
-
-        <header class="app-header">
-            <div class="header-left">
-                <button class="icon-btn mobile-toggle" id="sidebarToggle" type="button"><i class="bi bi-list"></i></button>
-                <img src="~/images/logo.svg" alt="SchoolMS" width="36" height="36" />
-                <div>
-                    <strong>Crescent International School</strong>
-                    <div class="muted small">Student Dashboard</div>
-                </div>
-            </div>
-            <div class="header-right">
-                <span class="session-chip"><i class="bi bi-calendar3"></i> Session 2026-2027</span>
-                <a class="icon-btn" href="/Student/Notifications" title="Notifications"><i class="bi bi-bell"></i><span class="dot"></span></a>
-                <div class="dropdown">
-                    <button class="user-chip dropdown-toggle" data-bs-toggle="dropdown" type="button">
-                        <span class="avatar">AR</span>
-                        <span class="d-none d-md-inline">Ahmed Raza</span>
-                    </button>
-                    <ul class="dropdown-menu dropdown-menu-end">
-                        <li><a class="dropdown-item" href="/Student/Profile">My Profile</a></li>
-                        <li><a class="dropdown-item" href="/Student/ChangePassword">Change Password</a></li>
-                        <li><hr class="dropdown-divider" /></li>
-                        <li><a class="dropdown-item" href="/Account/Logout">Logout</a></li>
-                    </ul>
-                </div>
-            </div>
-        </header>
 
         <main class="app-main">
             @RenderBody()
