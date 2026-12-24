@@ -1,5 +1,117 @@
-﻿@model ModulePageViewModel
+﻿@model SchoolListViewModel
 @{
-    ViewData["Title"] = Model.Title;
+    ViewData["Title"] = "Schools";
+    string StatusClass(bool active) => active ? "badge-status status-active" : "badge-status status-inactive";
 }
-<partial name="~/Views/Shared/ModulePage.cshtml" model="Model" />
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/Admin/Dashboard">Dashboard</a></li>
+        <li class="breadcrumb-item">School Management</li>
+        <li class="breadcrumb-item active">Schools</li>
+    </ol>
+</nav>
+
+<div class="page-head">
+    <div>
+        <h1><i class="bi bi-building me-2"></i>Schools</h1>
+        <p>Manage registered school profiles from the Schools table.</p>
+    </div>
+    <a class="btn btn-navy" href="/Admin/Schools/Create">
+        <i class="bi bi-plus-lg"></i> Add School
+    </a>
+</div>
+
+@if (TempData["Success"] is string success)
+{
+    <div class="alert alert-success">@success</div>
+}
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+@if (ViewData["Error"] is string loadError)
+{
+    <div class="alert alert-danger">@loadError</div>
+}
+
+<div class="table-card">
+    <form class="toolbar" method="get" action="/Admin/Schools">
+        <input class="form-control" name="q" value="@Model.Query" placeholder="Search name, code, phone, email or address" />
+        <select class="form-select" name="status">
+            <option value="">All Status</option>
+            @if (Model.Status == "Active")
+            {
+                <option value="Active" selected>Active</option>
+            }
+            else
+            {
+                <option value="Active">Active</option>
+            }
+            @if (Model.Status == "Inactive")
+            {
+                <option value="Inactive" selected>Inactive</option>
+            }
+            else
+            {
+                <option value="Inactive">Inactive</option>
+            }
+        </select>
+        <button class="btn btn-navy" type="submit">Filter</button>
+        <a class="btn btn-soft" href="/Admin/Schools">Reset</a>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>School</th>
+                    <th>Phone</th>
+                    <th>Email</th>
+                    <th>Website</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            @if (Model.Schools.Count == 0)
+            {
+                <tr>
+                    <td colspan="7" class="text-center muted py-4">No schools found. Add a school to get started.</td>
+                </tr>
+            }
+            else
+            {
+                foreach (var school in Model.Schools)
+                {
+                    <tr>
+                        <td>@school.SchoolCode</td>
+                        <td>
+                            <strong>@school.SchoolName</strong>
+                            @if (!string.IsNullOrWhiteSpace(school.Address))
+                            {
+                                <div class="muted small">@school.Address</div>
+                            }
+                        </td>
+                        <td>@(school.Phone ?? "-")</td>
+                        <td>@(school.Email ?? "-")</td>
+                        <td>@(school.Website ?? "-")</td>
+                        <td><span class="@StatusClass(school.IsActive)">@school.StatusLabel</span></td>
+                        <td>
+                            <div class="action-btns">
+                                <a class="btn btn-soft" href="/Admin/Schools/Details/@school.SchoolId" title="View"><i class="bi bi-eye"></i></a>
+                                <a class="btn btn-soft" href="/Admin/Schools/Edit/@school.SchoolId" title="Edit"><i class="bi bi-pencil"></i></a>
+                                <a class="btn btn-soft" href="/Admin/Schools/Delete/@school.SchoolId" title="Delete"><i class="bi bi-trash"></i></a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+            </tbody>
+        </table>
+    </div>
+    <div class="pagination-bar">
+        <span>@Model.Schools.Count school@(Model.Schools.Count == 1 ? "" : "s")</span>
+    </div>
+</div>

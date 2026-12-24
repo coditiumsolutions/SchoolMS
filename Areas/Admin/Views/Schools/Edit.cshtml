@@ -1,0 +1,34 @@
+@model SchoolFormViewModel
+@{
+    ViewData["Title"] = "Edit School";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/Admin/Dashboard">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="/Admin/Schools">Schools</a></li>
+        <li class="breadcrumb-item active">Edit School</li>
+    </ol>
+</nav>
+
+<div class="page-head">
+    <div>
+        <h1><i class="bi bi-pencil-square me-2"></i>Edit School</h1>
+        <p>Update school information and save the changes.</p>
+    </div>
+</div>
+
+<div class="form-card">
+    <form asp-action="Edit" asp-route-id="@Model.SchoolId" method="post">
+        <input type="hidden" asp-for="SchoolId" />
+        <partial name="_Form" model="Model" />
+        <div class="d-flex gap-2 mt-4">
+            <button class="btn btn-navy" type="submit">Update School</button>
+            <a class="btn btn-soft" href="/Admin/Schools/Details/@Model.SchoolId">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

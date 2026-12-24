@@ -1,0 +1,58 @@
+@model SchoolMS.Models.ClassSection
+@{
+    ViewData["Title"] = "Delete Section";
+    var hasRelated = ViewData["HasRelated"] as bool? ?? false;
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/Admin/Dashboard">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="/Admin/Sections">Sections</a></li>
+        <li class="breadcrumb-item active">Delete Section</li>
+    </ol>
+</nav>
+
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+<div class="page-head">
+    <div>
+        <h1><i class="bi bi-trash me-2"></i>Delete Section</h1>
+        <p>This action permanently removes the section from the Sections table.</p>
+    </div>
+</div>
+
+<div class="form-card">
+    @if (hasRelated)
+    {
+        <div class="alert alert-warning">
+            This section has related records such as admissions, enrollments, or timetables. Delete is blocked. You can mark the section inactive from the Edit page.
+        </div>
+    }
+    else
+    {
+        <p>Are you sure you want to delete <strong>@Model.DisplayName</strong>?</p>
+    }
+
+    <div class="row g-3 detail-grid mb-4">
+        <div class="col-md-4"><div class="muted">Section Name</div><strong>@Model.SectionName</strong></div>
+        <div class="col-md-4"><div class="muted">Class</div><strong>@Model.ClassName</strong></div>
+        <div class="col-md-4"><div class="muted">Status</div><strong>@Model.StatusLabel</strong></div>
+        <div class="col-md-4"><div class="muted">School</div><strong>@Model.SchoolName</strong></div>
+        <div class="col-md-4"><div class="muted">Capacity</div><strong>@(Model.Capacity?.ToString() ?? "-")</strong></div>
+    </div>
+
+    <form asp-action="Delete" asp-route-id="@Model.SectionId" method="post" class="d-flex gap-2">
+        @if (!hasRelated)
+        {
+            <button class="btn btn-danger" type="submit">Delete Section</button>
+        }
+        <a class="btn btn-soft" href="/Admin/Sections">Cancel</a>
+        @if (hasRelated)
+        {
+            <a class="btn btn-navy" href="/Admin/Sections/Edit/@Model.SectionId">Edit Section</a>
+        }
+    </form>
+</div>

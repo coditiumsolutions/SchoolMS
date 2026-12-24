@@ -1,5 +1,120 @@
-﻿@model ModulePageViewModel
+﻿@model AcademicSessionListViewModel
 @{
-    ViewData["Title"] = Model.Title;
+    ViewData["Title"] = "Academic Sessions";
+    string StatusClass(bool active) => active ? "badge-status status-active" : "badge-status status-inactive";
 }
-<partial name="~/Views/Shared/ModulePage.cshtml" model="Model" />
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/Admin/Dashboard">Dashboard</a></li>
+        <li class="breadcrumb-item">School Management</li>
+        <li class="breadcrumb-item active">Academic Sessions</li>
+    </ol>
+</nav>
+
+<div class="page-head">
+    <div>
+        <h1><i class="bi bi-calendar3 me-2"></i>Academic Sessions</h1>
+        <p>Manage academic years from the AcademicSessions table.</p>
+    </div>
+    <a class="btn btn-navy" href="/Admin/AcademicSessions/Create">
+        <i class="bi bi-plus-lg"></i> Add Session
+    </a>
+</div>
+
+@if (TempData["Success"] is string success)
+{
+    <div class="alert alert-success">@success</div>
+}
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+@if (ViewData["Error"] is string loadError)
+{
+    <div class="alert alert-danger">@loadError</div>
+}
+
+<div class="table-card">
+    <form class="toolbar" method="get" action="/Admin/AcademicSessions">
+        <input class="form-control" name="q" value="@Model.Query" placeholder="Search session name or school" />
+        <select class="form-select" name="schoolId">
+            <option value="">All Schools</option>
+            @foreach (var school in Model.Schools)
+            {
+                if (Model.SchoolId?.ToString() == school.Value)
+                {
+                    <option value="@school.Value" selected>@school.Text</option>
+                }
+                else
+                {
+                    <option value="@school.Value">@school.Text</option>
+                }
+            }
+        </select>
+        <select class="form-select" name="status">
+            <option value="">All Status</option>
+            @foreach (var option in new[] { "Active", "Inactive", "Current" })
+            {
+                if (Model.Status == option)
+                {
+                    <option value="@option" selected>@option</option>
+                }
+                else
+                {
+                    <option value="@option">@option</option>
+                }
+            }
+        </select>
+        <button class="btn btn-navy" type="submit">Filter</button>
+        <a class="btn btn-soft" href="/Admin/AcademicSessions">Reset</a>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Session</th>
+                    <th>School</th>
+                    <th>Start Date</th>
+                    <th>End Date</th>
+                    <th>Current</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            @if (Model.Sessions.Count == 0)
+            {
+                <tr>
+                    <td colspan="7" class="text-center muted py-4">No academic sessions found. Add a session to get started.</td>
+                </tr>
+            }
+            else
+            {
+                foreach (var session in Model.Sessions)
+                {
+                    <tr>
+                        <td><strong>@session.SessionName</strong></td>
+                        <td>@session.SchoolName</td>
+                        <td>@session.StartDate.ToString("dd MMM yyyy")</td>
+                        <td>@session.EndDate.ToString("dd MMM yyyy")</td>
+                        <td>@(session.IsCurrent ? "Yes" : "No")</td>
+                        <td><span class="@StatusClass(session.IsActive)">@session.StatusLabel</span></td>
+                        <td>
+                            <div class="action-btns">
+                                <a class="btn btn-soft" href="/Admin/AcademicSessions/Details/@session.AcademicSessionId" title="View"><i class="bi bi-eye"></i></a>
+                                <a class="btn btn-soft" href="/Admin/AcademicSessions/Edit/@session.AcademicSessionId" title="Edit"><i class="bi bi-pencil"></i></a>
+                                <a class="btn btn-soft" href="/Admin/AcademicSessions/Delete/@session.AcademicSessionId" title="Delete"><i class="bi bi-trash"></i></a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+            </tbody>
+        </table>
+    </div>
+    <div class="pagination-bar">
+        <span>@Model.Sessions.Count session@(Model.Sessions.Count == 1 ? "" : "s")</span>
+    </div>
+</div>

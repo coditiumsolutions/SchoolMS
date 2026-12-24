@@ -21,6 +21,65 @@
         });
     });
 
+    const subnavDropdowns = Array.from(document.querySelectorAll(".subnav-dropdown"));
+
+    function closeSubnavDropdowns(except) {
+        subnavDropdowns.forEach(function (dropdown) {
+            if (dropdown === except) return;
+            dropdown.classList.remove("open");
+            const toggle = dropdown.querySelector(".subnav-dropdown-toggle");
+            const menu = dropdown.querySelector(".subnav-dropdown-menu");
+            toggle?.setAttribute("aria-expanded", "false");
+            if (menu) menu.hidden = true;
+        });
+    }
+
+    function placeSubnavMenu(dropdown) {
+        const toggle = dropdown.querySelector(".subnav-dropdown-toggle");
+        const menu = dropdown.querySelector(".subnav-dropdown-menu");
+        if (!toggle || !menu) return;
+        const rect = toggle.getBoundingClientRect();
+        menu.hidden = false;
+        const menuWidth = menu.offsetWidth;
+        const left = Math.min(rect.left, window.innerWidth - menuWidth - 8);
+        menu.style.top = rect.bottom + "px";
+        menu.style.left = Math.max(8, left) + "px";
+    }
+
+    subnavDropdowns.forEach(function (dropdown) {
+        const toggle = dropdown.querySelector(".subnav-dropdown-toggle");
+        toggle?.addEventListener("click", function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+            const willOpen = !dropdown.classList.contains("open");
+            closeSubnavDropdowns();
+            if (!willOpen) return;
+            dropdown.classList.add("open");
+            toggle.setAttribute("aria-expanded", "true");
+            placeSubnavMenu(dropdown);
+        });
+    });
+
+    document.addEventListener("click", function (event) {
+        if (!event.target.closest(".subnav-dropdown")) {
+            closeSubnavDropdowns();
+        }
+    });
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") closeSubnavDropdowns();
+    });
+
+    window.addEventListener("resize", function () {
+        subnavDropdowns.forEach(function (dropdown) {
+            if (dropdown.classList.contains("open")) placeSubnavMenu(dropdown);
+        });
+    });
+
+    document.querySelector(".app-subnav")?.addEventListener("scroll", function () {
+        closeSubnavDropdowns();
+    });
+
     const table = document.getElementById("moduleTable");
     if (!table) return;
 

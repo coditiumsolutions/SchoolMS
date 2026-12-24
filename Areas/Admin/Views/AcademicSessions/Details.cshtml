@@ -1,0 +1,41 @@
+@model SchoolMS.Models.AcademicSession
+@{
+    ViewData["Title"] = "Academic Session Details";
+    string StatusClass(bool active) => active ? "badge-status status-active" : "badge-status status-inactive";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/Admin/Dashboard">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="/Admin/AcademicSessions">Academic Sessions</a></li>
+        <li class="breadcrumb-item active">@Model.SessionName</li>
+    </ol>
+</nav>
+
+@if (TempData["Success"] is string success)
+{
+    <div class="alert alert-success">@success</div>
+}
+
+<div class="page-head">
+    <div>
+        <h1><i class="bi bi-calendar3 me-2"></i>@Model.SessionName</h1>
+        <p>@Model.SchoolName · @Model.CurrentLabel · @Model.StatusLabel</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-navy" href="/Admin/AcademicSessions/Edit/@Model.AcademicSessionId"><i class="bi bi-pencil"></i> Edit</a>
+        <a class="btn btn-soft" href="/Admin/AcademicSessions/Delete/@Model.AcademicSessionId"><i class="bi bi-trash"></i> Delete</a>
+        <a class="btn btn-soft" href="/Admin/AcademicSessions">Back</a>
+    </div>
+</div>
+
+<div class="form-card">
+    <div class="row g-3 detail-grid">
+        <div class="col-md-4"><div class="muted">Session Name</div><strong>@Model.SessionName</strong></div>
+        <div class="col-md-4"><div class="muted">School</div><strong>@Model.SchoolName</strong></div>
+        <div class="col-md-4"><div class="muted">Status</div><span class="@StatusClass(Model.IsActive)">@Model.StatusLabel</span></div>
+        <div class="col-md-4"><div class="muted">Start Date</div><strong>@Model.StartDate.ToString("dd MMM yyyy")</strong></div>
+        <div class="col-md-4"><div class="muted">End Date</div><strong>@Model.EndDate.ToString("dd MMM yyyy")</strong></div>
+        <div class="col-md-4"><div class="muted">Current Session</div><strong>@(Model.IsCurrent ? "Yes" : "No")</strong></div>
+    </div>
+</div>

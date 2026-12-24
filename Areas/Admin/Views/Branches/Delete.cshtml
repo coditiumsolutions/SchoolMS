@@ -1,0 +1,58 @@
+@model SchoolMS.Models.Branch
+@{
+    ViewData["Title"] = "Delete Branch";
+    var hasRelated = ViewData["HasRelated"] as bool? ?? false;
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/Admin/Dashboard">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="/Admin/Branches">Branches</a></li>
+        <li class="breadcrumb-item active">Delete Branch</li>
+    </ol>
+</nav>
+
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+<div class="page-head">
+    <div>
+        <h1><i class="bi bi-trash me-2"></i>Delete Branch</h1>
+        <p>This action permanently removes the branch from the Branches table.</p>
+    </div>
+</div>
+
+<div class="form-card">
+    @if (hasRelated)
+    {
+        <div class="alert alert-warning">
+            This branch has related records such as students, staff, fees, exams, or transport. Delete is blocked. You can mark the branch inactive from the Edit page.
+        </div>
+    }
+    else
+    {
+        <p>Are you sure you want to delete <strong>@Model.BranchName</strong> (@Model.BranchCode)?</p>
+    }
+
+    <div class="row g-3 detail-grid mb-4">
+        <div class="col-md-4"><div class="muted">Branch Code</div><strong>@Model.BranchCode</strong></div>
+        <div class="col-md-4"><div class="muted">School</div><strong>@Model.SchoolName</strong></div>
+        <div class="col-md-4"><div class="muted">Phone</div><strong>@(Model.Phone ?? "-")</strong></div>
+        <div class="col-md-4"><div class="muted">Status</div><strong>@Model.StatusLabel</strong></div>
+        <div class="col-md-8"><div class="muted">Address</div><strong>@(Model.Address ?? "-")</strong></div>
+    </div>
+
+    <form asp-action="Delete" asp-route-id="@Model.BranchId" method="post" class="d-flex gap-2">
+        @if (!hasRelated)
+        {
+            <button class="btn btn-danger" type="submit">Delete Branch</button>
+        }
+        <a class="btn btn-soft" href="/Admin/Branches">Cancel</a>
+        @if (hasRelated)
+        {
+            <a class="btn btn-navy" href="/Admin/Branches/Edit/@Model.BranchId">Edit Branch</a>
+        }
+    </form>
+</div>

@@ -1,10 +1,35 @@
 @{
     var active = ViewData["ActiveMenu"]?.ToString() ?? "";
-    var current = AdminNavCatalog.Current(active);
+    var currentMain = AdminNavCatalog.CurrentMain(active);
+    var currentSection = AdminNavCatalog.Current(active);
 }
 <nav class="app-subnav" aria-label="Main navigation">
-    @foreach (var navSection in AdminNavCatalog.Sections)
+    @foreach (var navMain in AdminNavCatalog.Main)
     {
-        <a class="@(current.Key == navSection.Key ? "active" : "")" href="@navSection.Url">@navSection.Text</a>
+        if (navMain.Sections.Length > 1)
+        {
+            <div class="subnav-dropdown @(currentMain.Key == navMain.Key ? "active" : "")">
+                <button type="button"
+                        class="subnav-dropdown-toggle @(currentMain.Key == navMain.Key ? "active" : "")"
+                        aria-expanded="false"
+                        aria-haspopup="true">
+                    @navMain.Text
+                    <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                </button>
+                <div class="subnav-dropdown-menu" hidden>
+                    @foreach (var navSection in navMain.Sections)
+                    {
+                        <a class="@(currentSection.Key == navSection.Key ? "active" : "")" href="@navSection.Url">
+                            <i class="bi @navSection.Icon"></i>
+                            @navSection.Text
+                        </a>
+                    }
+                </div>
+            </div>
+        }
+        else
+        {
+            <a class="@(currentMain.Key == navMain.Key ? "active" : "")" href="@navMain.Url">@navMain.Text</a>
+        }
     }
 </nav>

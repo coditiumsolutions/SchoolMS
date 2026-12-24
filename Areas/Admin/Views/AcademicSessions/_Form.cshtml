@@ -1,0 +1,42 @@
+@model AcademicSessionFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="SchoolId" class="form-label"></label>
+        <select asp-for="SchoolId" asp-items="Model.Schools" class="form-select">
+            <option value="">Select School</option>
+        </select>
+        <span asp-validation-for="SchoolId" class="text-danger"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="SessionName" class="form-label"></label>
+        <input asp-for="SessionName" class="form-control" />
+        <span asp-validation-for="SessionName" class="text-danger"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="StartDate" class="form-label"></label>
+        <input asp-for="StartDate" class="form-control" type="date" />
+        <span asp-validation-for="StartDate" class="text-danger"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="EndDate" class="form-label"></label>
+        <input asp-for="EndDate" class="form-control" type="date" />
+        <span asp-validation-for="EndDate" class="text-danger"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="IsCurrent" class="form-label"></label>
+        <select asp-for="IsCurrent" class="form-select">
+            <option value="true">Yes</option>
+            <option value="false">No</option>
+        </select>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="IsActive" class="form-label"></label>
+        <select asp-for="IsActive" class="form-select">
+            <option value="true">Active</option>
+            <option value="false">Inactive</option>
+        </select>
+    </div>
+</div>

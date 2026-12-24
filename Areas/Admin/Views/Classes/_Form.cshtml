@@ -1,0 +1,35 @@
+@model ClassFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="SchoolId" class="form-label"></label>
+        <select asp-for="SchoolId" asp-items="Model.Schools" class="form-select">
+            <option value="">Select School</option>
+        </select>
+        <span asp-validation-for="SchoolId" class="text-danger"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="ClassName" class="form-label"></label>
+        <input asp-for="ClassName" class="form-control" />
+        <span asp-validation-for="ClassName" class="text-danger"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="ClassCode" class="form-label"></label>
+        <input asp-for="ClassCode" class="form-control" />
+        <span asp-validation-for="ClassCode" class="text-danger"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="DisplayOrder" class="form-label"></label>
+        <input asp-for="DisplayOrder" class="form-control" type="number" />
+        <span asp-validation-for="DisplayOrder" class="text-danger"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="IsActive" class="form-label"></label>
+        <select asp-for="IsActive" class="form-select">
+            <option value="true">Active</option>
+            <option value="false">Inactive</option>
+        </select>
+    </div>
+</div>

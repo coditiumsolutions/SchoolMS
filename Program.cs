@@ -5,6 +5,12 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 builder.Services.AddSingleton<DbConnectionFactory>();
 builder.Services.AddScoped<StudentRepository>();
+builder.Services.AddScoped<SchoolRepository>();
+builder.Services.AddScoped<BranchRepository>();
+builder.Services.AddScoped<AcademicSessionRepository>();
+builder.Services.AddScoped<ClassRepository>();
+builder.Services.AddScoped<SectionRepository>();
+builder.Services.AddScoped<SubjectRepository>();
 
 var app = builder.Build();
 

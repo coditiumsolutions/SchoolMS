@@ -10,6 +10,14 @@ public sealed record NavSection(string Key, string Text, string Url, string Icon
          Links.Any(link => link.Key.Equals(active, StringComparison.OrdinalIgnoreCase)));
 }
 
+public sealed record NavMain(string Key, string Text, string Url, NavSection[] Sections)
+{
+    public bool Contains(string? active) =>
+        !string.IsNullOrWhiteSpace(active) &&
+        (Key.Equals(active, StringComparison.OrdinalIgnoreCase) ||
+         Sections.Any(section => section.Contains(active)));
+}
+
 public static class AdminNavCatalog
 {
     public static readonly NavSection[] Sections =
@@ -84,8 +92,31 @@ public static class AdminNavCatalog
         ])
     ];
 
+    public static readonly NavMain[] Main =
+    [
+        new("Dashboard", "Dashboard", "/Admin/Dashboard", [Section("Dashboard")]),
+        new("School", "School Management", "/Admin/Schools", [Section("School")]),
+        new("Students", "Student Management", "/Admin/Students", [Section("Students")]),
+        new("Fees", "Fee Management", "/Admin/FeeCategories", [Section("Fees")]),
+        new("Modules", "Modules", "/Admin/Users",
+        [
+            Section("Staff"),
+            Section("Attendance"),
+            Section("Exams"),
+            Section("Timetable"),
+            Section("Other"),
+            Section("System")
+        ])
+    ];
+
+    private static NavSection Section(string key) =>
+        Sections.First(section => section.Key.Equals(key, StringComparison.OrdinalIgnoreCase));
+
     public static NavSection Current(string? active) =>
         Sections.FirstOrDefault(section => section.Contains(active)) ?? Sections[0];
+
+    public static NavMain CurrentMain(string? active) =>
+        Main.FirstOrDefault(item => item.Contains(active)) ?? Main[0];
 }
 
 public static class TeacherNavCatalog

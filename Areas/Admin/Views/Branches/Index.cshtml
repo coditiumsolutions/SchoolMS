@@ -1,5 +1,125 @@
-﻿@model ModulePageViewModel
+﻿@model BranchListViewModel
 @{
-    ViewData["Title"] = Model.Title;
+    ViewData["Title"] = "Branches";
+    string StatusClass(bool active) => active ? "badge-status status-active" : "badge-status status-inactive";
 }
-<partial name="~/Views/Shared/ModulePage.cshtml" model="Model" />
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/Admin/Dashboard">Dashboard</a></li>
+        <li class="breadcrumb-item">School Management</li>
+        <li class="breadcrumb-item active">Branches</li>
+    </ol>
+</nav>
+
+<div class="page-head">
+    <div>
+        <h1><i class="bi bi-diagram-3 me-2"></i>Branches</h1>
+        <p>Manage campus branches from the Branches table.</p>
+    </div>
+    <a class="btn btn-navy" href="/Admin/Branches/Create">
+        <i class="bi bi-plus-lg"></i> Add Branch
+    </a>
+</div>
+
+@if (TempData["Success"] is string success)
+{
+    <div class="alert alert-success">@success</div>
+}
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+@if (ViewData["Error"] is string loadError)
+{
+    <div class="alert alert-danger">@loadError</div>
+}
+
+<div class="table-card">
+    <form class="toolbar" method="get" action="/Admin/Branches">
+        <input class="form-control" name="q" value="@Model.Query" placeholder="Search branch, code, school, phone or address" />
+        <select class="form-select" name="schoolId">
+            <option value="">All Schools</option>
+            @foreach (var school in Model.Schools)
+            {
+                if (Model.SchoolId?.ToString() == school.Value)
+                {
+                    <option value="@school.Value" selected>@school.Text</option>
+                }
+                else
+                {
+                    <option value="@school.Value">@school.Text</option>
+                }
+            }
+        </select>
+        <select class="form-select" name="status">
+            <option value="">All Status</option>
+            @if (Model.Status == "Active")
+            {
+                <option value="Active" selected>Active</option>
+            }
+            else
+            {
+                <option value="Active">Active</option>
+            }
+            @if (Model.Status == "Inactive")
+            {
+                <option value="Inactive" selected>Inactive</option>
+            }
+            else
+            {
+                <option value="Inactive">Inactive</option>
+            }
+        </select>
+        <button class="btn btn-navy" type="submit">Filter</button>
+        <a class="btn btn-soft" href="/Admin/Branches">Reset</a>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Branch</th>
+                    <th>School</th>
+                    <th>Phone</th>
+                    <th>Address</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            @if (Model.Branches.Count == 0)
+            {
+                <tr>
+                    <td colspan="7" class="text-center muted py-4">No branches found. Add a branch to get started.</td>
+                </tr>
+            }
+            else
+            {
+                foreach (var branch in Model.Branches)
+                {
+                    <tr>
+                        <td>@branch.BranchCode</td>
+                        <td><strong>@branch.BranchName</strong></td>
+                        <td>@branch.SchoolName</td>
+                        <td>@(branch.Phone ?? "-")</td>
+                        <td>@(branch.Address ?? "-")</td>
+                        <td><span class="@StatusClass(branch.IsActive)">@branch.StatusLabel</span></td>
+                        <td>
+                            <div class="action-btns">
+                                <a class="btn btn-soft" href="/Admin/Branches/Details/@branch.BranchId" title="View"><i class="bi bi-eye"></i></a>
+                                <a class="btn btn-soft" href="/Admin/Branches/Edit/@branch.BranchId" title="Edit"><i class="bi bi-pencil"></i></a>
+                                <a class="btn btn-soft" href="/Admin/Branches/Delete/@branch.BranchId" title="Delete"><i class="bi bi-trash"></i></a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+            </tbody>
+        </table>
+    </div>
+    <div class="pagination-bar">
+        <span>@Model.Branches.Count branch@(Model.Branches.Count == 1 ? "" : "es")</span>
+    </div>
+</div>
