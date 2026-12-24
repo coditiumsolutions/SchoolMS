@@ -1,6 +1,10 @@
+using SchoolMS.Data;
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
+builder.Services.AddSingleton<DbConnectionFactory>();
+builder.Services.AddScoped<StudentRepository>();
 
 var app = builder.Build();
 

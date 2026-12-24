@@ -22,6 +22,7 @@ appsettings.*.local.json
 *.local.json
 secrets.json
 credentials.json
+dbconnection.txt
 .env
 .env.*
 !.env.example

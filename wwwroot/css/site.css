@@ -435,6 +435,25 @@ a { text-decoration: none; }
   color: var(--muted);
 }
 
+.form-card .form-label {
+  font-weight: 600;
+  color: var(--navy);
+}
+
+.form-card .form-control,
+.form-card .form-select {
+  border-radius: 10px;
+}
+
+.detail-grid strong {
+  display: block;
+  margin-top: 4px;
+}
+
+.alert {
+  border-radius: 12px;
+}
+
 .chart-box { height: 280px; }
 
 .login-body {

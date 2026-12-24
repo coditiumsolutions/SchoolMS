@@ -1,39 +1,10 @@
 @{
     var active = ViewData["ActiveMenu"]?.ToString() ?? "";
-    string Act(string key) => active == key ? "active" : "";
-    var classes = new[] { "MyClasses", "MyStudents", "ClassTimetable", "Subjects" };
-    var attendance = new[] { "MarkAttendance", "AttendanceHistory" };
-    var exams = new[] { "ExamSchedule", "EnterMarks", "StudentResults" };
-    var communication = new[] { "Announcements", "Notifications" };
-    var account = new[] { "Profile", "ChangePassword" };
+    var current = TeacherNavCatalog.Current(active);
 }
-<nav class="app-subnav" aria-label="Section navigation">
-    @if (classes.Contains(active) || active == "Dashboard")
+<nav class="app-subnav" aria-label="Main navigation">
+    @foreach (var navSection in TeacherNavCatalog.Sections)
     {
-        <a class="@Act("MyClasses")" href="/Teacher/MyClasses">My Classes</a>
-        <a class="@Act("MyStudents")" href="/Teacher/MyStudents">My Students</a>
-        <a class="@Act("ClassTimetable")" href="/Teacher/ClassTimetable">Class Timetable</a>
-        <a class="@Act("Subjects")" href="/Teacher/Subjects">Subjects</a>
-    }
-    else if (attendance.Contains(active))
-    {
-        <a class="@Act("MarkAttendance")" href="/Teacher/MarkAttendance">Mark Student Attendance</a>
-        <a class="@Act("AttendanceHistory")" href="/Teacher/AttendanceHistory">Attendance History</a>
-    }
-    else if (exams.Contains(active))
-    {
-        <a class="@Act("ExamSchedule")" href="/Teacher/ExamSchedule">Exam Schedule</a>
-        <a class="@Act("EnterMarks")" href="/Teacher/EnterMarks">Enter Student Marks</a>
-        <a class="@Act("StudentResults")" href="/Teacher/StudentResults">Student Results</a>
-    }
-    else if (communication.Contains(active))
-    {
-        <a class="@Act("Announcements")" href="/Teacher/Announcements">Announcements</a>
-        <a class="@Act("Notifications")" href="/Teacher/Notifications">Notifications</a>
-    }
-    else if (account.Contains(active))
-    {
-        <a class="@Act("Profile")" href="/Teacher/Profile">My Profile</a>
-        <a class="@Act("ChangePassword")" href="/Teacher/ChangePassword">Change Password</a>
+        <a class="@(current.Key == navSection.Key ? "active" : "")" href="@navSection.Url">@navSection.Text</a>
     }
 </nav>

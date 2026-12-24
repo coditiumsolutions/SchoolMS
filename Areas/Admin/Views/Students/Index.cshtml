@@ -1,5 +1,135 @@
-﻿@model ModulePageViewModel
+﻿@model StudentListViewModel
 @{
-    ViewData["Title"] = Model.Title;
+    ViewData["Title"] = "Students";
+    string StatusClass(bool active) => active ? "badge-status status-active" : "badge-status status-inactive";
 }
-<partial name="~/Views/Shared/ModulePage.cshtml" model="Model" />
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/Admin/Dashboard">Dashboard</a></li>
+        <li class="breadcrumb-item">Student Management</li>
+        <li class="breadcrumb-item active">Students</li>
+    </ol>
+</nav>
+
+<div class="page-head">
+    <div>
+        <h1><i class="bi bi-mortarboard me-2"></i>Students</h1>
+        <p>Manage enrolled student profiles from the Students table.</p>
+    </div>
+    <a class="btn btn-navy" href="/Admin/Students/Create">
+        <i class="bi bi-plus-lg"></i> Add Student
+    </a>
+</div>
+
+@if (TempData["Success"] is string success)
+{
+    <div class="alert alert-success">@success</div>
+}
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+@if (ViewData["Error"] is string loadError)
+{
+    <div class="alert alert-danger">@loadError</div>
+}
+
+<div class="table-card">
+    <form class="toolbar" method="get" action="/Admin/Students">
+        <input class="form-control" name="q" value="@Model.Query" placeholder="Search code, name, guardian, class or phone" />
+        <select class="form-select" name="schoolId">
+            <option value="">All Schools</option>
+            @foreach (var school in Model.Schools)
+            {
+                if (Model.SchoolId?.ToString() == school.Value)
+                {
+                    <option value="@school.Value" selected>@school.Text</option>
+                }
+                else
+                {
+                    <option value="@school.Value">@school.Text</option>
+                }
+            }
+        </select>
+        <select class="form-select" name="status">
+            <option value="">All Status</option>
+            @if (Model.Status == "Active")
+            {
+                <option value="Active" selected>Active</option>
+            }
+            else
+            {
+                <option value="Active">Active</option>
+            }
+            @if (Model.Status == "Inactive")
+            {
+                <option value="Inactive" selected>Inactive</option>
+            }
+            else
+            {
+                <option value="Inactive">Inactive</option>
+            }
+        </select>
+        <button class="btn btn-navy" type="submit">Filter</button>
+        <a class="btn btn-soft" href="/Admin/Students">Reset</a>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Student</th>
+                    <th>Class</th>
+                    <th>Section</th>
+                    <th>Guardian</th>
+                    <th>Gender</th>
+                    <th>Phone</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            @if (Model.Students.Count == 0)
+            {
+                <tr>
+                    <td colspan="9" class="text-center muted py-4">No students found. Add a student to get started.</td>
+                </tr>
+            }
+            else
+            {
+                foreach (var student in Model.Students)
+                {
+                    <tr>
+                        <td>@student.StudentCode</td>
+                        <td>
+                            <strong>@student.FullName</strong>
+                            @if (!string.IsNullOrWhiteSpace(student.Email))
+                            {
+                                <div class="muted small">@student.Email</div>
+                            }
+                        </td>
+                        <td>@(student.ClassName ?? "-")</td>
+                        <td>@(student.SectionName ?? "-")</td>
+                        <td>@(student.GuardianName ?? "-")</td>
+                        <td>@(student.Gender ?? "-")</td>
+                        <td>@(student.Phone ?? "-")</td>
+                        <td><span class="@StatusClass(student.IsActive)">@student.StatusLabel</span></td>
+                        <td>
+                            <div class="action-btns">
+                                <a class="btn btn-soft" href="/Admin/Students/Details/@student.StudentId" title="View"><i class="bi bi-eye"></i></a>
+                                <a class="btn btn-soft" href="/Admin/Students/Edit/@student.StudentId" title="Edit"><i class="bi bi-pencil"></i></a>
+                                <a class="btn btn-soft" href="/Admin/Students/Delete/@student.StudentId" title="Delete"><i class="bi bi-trash"></i></a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+            </tbody>
+        </table>
+    </div>
+    <div class="pagination-bar">
+        <span>@Model.Students.Count student@(Model.Students.Count == 1 ? "" : "s")</span>
+    </div>
+</div>

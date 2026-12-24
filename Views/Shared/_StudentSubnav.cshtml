@@ -1,44 +1,10 @@
 @{
     var active = ViewData["ActiveMenu"]?.ToString() ?? "";
-    string Act(string key) => active == key ? "active" : "";
-    var academic = new[] { "Profile", "MyClass", "MySubjects", "MyTimetable" };
-    var attendance = new[] { "MyAttendance", "AttendanceSummary" };
-    var fees = new[] { "FeeVouchers", "PaymentHistory", "OutstandingFees" };
-    var exams = new[] { "ExamSchedule", "MyResults", "ProgressReport" };
-    var communication = new[] { "Announcements", "Notifications" };
+    var current = StudentNavCatalog.Current(active);
 }
-<nav class="app-subnav" aria-label="Section navigation">
-    @if (academic.Contains(active) || active == "Dashboard")
+<nav class="app-subnav" aria-label="Main navigation">
+    @foreach (var navSection in StudentNavCatalog.Sections)
     {
-        <a class="@Act("Profile")" href="/Student/Profile">My Profile</a>
-        <a class="@Act("MyClass")" href="/Student/MyClass">My Class</a>
-        <a class="@Act("MySubjects")" href="/Student/MySubjects">My Subjects</a>
-        <a class="@Act("MyTimetable")" href="/Student/MyTimetable">My Timetable</a>
-    }
-    else if (attendance.Contains(active))
-    {
-        <a class="@Act("MyAttendance")" href="/Student/MyAttendance">My Attendance</a>
-        <a class="@Act("AttendanceSummary")" href="/Student/AttendanceSummary">Attendance Summary</a>
-    }
-    else if (fees.Contains(active))
-    {
-        <a class="@Act("FeeVouchers")" href="/Student/FeeVouchers">My Fee Vouchers</a>
-        <a class="@Act("PaymentHistory")" href="/Student/PaymentHistory">Payment History</a>
-        <a class="@Act("OutstandingFees")" href="/Student/OutstandingFees">Outstanding Fees</a>
-    }
-    else if (exams.Contains(active))
-    {
-        <a class="@Act("ExamSchedule")" href="/Student/ExamSchedule">Exam Schedule</a>
-        <a class="@Act("MyResults")" href="/Student/MyResults">My Results</a>
-        <a class="@Act("ProgressReport")" href="/Student/ProgressReport">Progress Report</a>
-    }
-    else if (communication.Contains(active))
-    {
-        <a class="@Act("Announcements")" href="/Student/Announcements">Announcements</a>
-        <a class="@Act("Notifications")" href="/Student/Notifications">Notifications</a>
-    }
-    else
-    {
-        <a class="@Act("ChangePassword")" href="/Student/ChangePassword">Change Password</a>
+        <a class="@(current.Key == navSection.Key ? "active" : "")" href="@navSection.Url">@navSection.Text</a>
     }
 </nav>

@@ -1,86 +1,10 @@
 @{
     var active = ViewData["ActiveMenu"]?.ToString() ?? "";
-    string Act(string key) => active == key ? "active" : "";
-    var school = new[] { "Schools", "Branches", "AcademicSessions", "Classes", "Sections", "Subjects" };
-    var staff = new[] { "Users", "Roles", "UserRoles", "Employees", "Departments", "Designations" };
-    var students = new[] { "Students", "Admissions", "StudentEnrollments", "Guardians", "StudentGuardians" };
-    var fees = new[] { "FeeCategories", "FeeStructures", "StudentFees", "FeeVouchers", "FeePayments" };
-    var attendance = new[] { "StudentAttendance", "StaffAttendance" };
-    var exams = new[] { "Exams", "ExamSubjects", "ExamResults" };
-    var timetable = new[] { "Timetables", "TimetablePeriods" };
-    var other = new[] { "Announcements", "Notifications", "Transport", "LibraryBooks", "BookIssues", "Expenses" };
-    var system = new[] { "Profile", "ChangePassword" };
+    var current = AdminNavCatalog.Current(active);
 }
-<nav class="app-subnav" aria-label="Section navigation">
-    @if (school.Contains(active) || active == "Dashboard")
+<nav class="app-subnav" aria-label="Main navigation">
+    @foreach (var navSection in AdminNavCatalog.Sections)
     {
-        <a class="@Act("Schools")" href="/Admin/Schools">Schools</a>
-        <a class="@Act("Branches")" href="/Admin/Branches">Branches</a>
-        <a class="@Act("AcademicSessions")" href="/Admin/AcademicSessions">Academic Sessions</a>
-        <a class="@Act("Classes")" href="/Admin/Classes">Classes</a>
-        <a class="@Act("Sections")" href="/Admin/Sections">Sections</a>
-        <a class="@Act("Subjects")" href="/Admin/Subjects">Subjects</a>
-    }
-    else if (staff.Contains(active))
-    {
-        <a class="@Act("Users")" href="/Admin/Users">Users</a>
-        <a class="@Act("Roles")" href="/Admin/Roles">Roles</a>
-        <a class="@Act("UserRoles")" href="/Admin/UserRoles">User Roles</a>
-        <a class="@Act("Employees")" href="/Admin/Employees">Employees</a>
-        <a class="@Act("Departments")" href="/Admin/Departments">Departments</a>
-        <a class="@Act("Designations")" href="/Admin/Designations">Designations</a>
-    }
-    else if (students.Contains(active))
-    {
-        <a class="@Act("Students")" href="/Admin/Students">Students</a>
-        <a class="@Act("Admissions")" href="/Admin/Admissions">Student Admission</a>
-        <a class="@Act("StudentEnrollments")" href="/Admin/StudentEnrollments">Student Enrollment</a>
-        <a class="@Act("Guardians")" href="/Admin/Guardians">Guardians</a>
-        <a class="@Act("StudentGuardians")" href="/Admin/StudentGuardians">Student Guardians</a>
-    }
-    else if (fees.Contains(active))
-    {
-        <a class="@Act("FeeCategories")" href="/Admin/FeeCategories">Fee Categories</a>
-        <a class="@Act("FeeStructures")" href="/Admin/FeeStructures">Fee Structures</a>
-        <a class="@Act("StudentFees")" href="/Admin/StudentFees">Student Fees</a>
-        <a class="@Act("FeeVouchers")" href="/Admin/FeeVouchers">Fee Vouchers</a>
-        <a class="@Act("FeePayments")" href="/Admin/FeePayments">Fee Payments</a>
-    }
-    else if (attendance.Contains(active))
-    {
-        <a class="@Act("StudentAttendance")" href="/Admin/StudentAttendance">Student Attendance</a>
-        <a class="@Act("StaffAttendance")" href="/Admin/StaffAttendance">Staff Attendance</a>
-    }
-    else if (exams.Contains(active))
-    {
-        <a class="@Act("Exams")" href="/Admin/Exams">Exams</a>
-        <a class="@Act("ExamSubjects")" href="/Admin/ExamSubjects">Exam Subjects</a>
-        <a class="@Act("ExamResults")" href="/Admin/ExamResults">Exam Results</a>
-    }
-    else if (timetable.Contains(active))
-    {
-        <a class="@Act("Timetables")" href="/Admin/Timetables">Class Timetables</a>
-        <a class="@Act("TimetablePeriods")" href="/Admin/TimetablePeriods">Timetable Periods</a>
-    }
-    else if (other.Contains(active))
-    {
-        <a class="@Act("Announcements")" href="/Admin/Announcements">Announcements</a>
-        <a class="@Act("Notifications")" href="/Admin/Notifications">Notifications</a>
-        <a class="@Act("Transport")" href="/Admin/Transport">Transport</a>
-        <a class="@Act("LibraryBooks")" href="/Admin/LibraryBooks">Library Books</a>
-        <a class="@Act("BookIssues")" href="/Admin/BookIssues">Book Issues</a>
-        <a class="@Act("Expenses")" href="/Admin/Expenses">Expenses</a>
-    }
-    else if (system.Contains(active))
-    {
-        <a class="@Act("Profile")" href="/Admin/Profile">My Profile</a>
-        <a class="@Act("ChangePassword")" href="/Admin/ChangePassword">Change Password</a>
-    }
-    else
-    {
-        <a class="@Act("Dashboard")" href="/Admin/Dashboard">Dashboard Overview</a>
-        <a href="/Admin/Classes">Classes</a>
-        <a href="/Admin/Students">Students</a>
-        <a href="/Admin/FeeVouchers">Fee Vouchers</a>
+        <a class="@(current.Key == navSection.Key ? "active" : "")" href="@navSection.Url">@navSection.Text</a>
     }
 </nav>

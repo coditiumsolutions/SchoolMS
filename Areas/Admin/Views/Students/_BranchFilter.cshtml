@@ -1,0 +1,25 @@
+<script>
+    (function () {
+        const school = document.getElementById("SchoolId");
+        const branch = document.getElementById("BranchId");
+        if (!school || !branch) return;
+
+        function filterBranches() {
+            const schoolId = school.value;
+            Array.from(branch.options).forEach(function (option) {
+                if (!option.value) {
+                    option.hidden = false;
+                    return;
+                }
+                const matches = !schoolId || option.getAttribute("data-school") === schoolId;
+                option.hidden = !matches;
+                if (!matches && option.selected) {
+                    branch.value = "";
+                }
+            });
+        }
+
+        school.addEventListener("change", filterBranches);
+        filterBranches();
+    })();
+</script>
