@@ -26,64 +26,82 @@ public static class AdminNavCatalog
         [
             new("Dashboard", "Dashboard Overview", "/Admin/Dashboard", "bi-speedometer2")
         ]),
-        new("School", "School Management", "/Admin/Schools", "bi-building",
+        new("School", "Institution Setup", "/Admin/Institutions", "bi-building",
         [
-            new("Schools", "Schools", "/Admin/Schools", "bi-bank"),
-            new("Branches", "Branches", "/Admin/Branches", "bi-diagram-3"),
+            new("Institutions", "Institutions", "/Admin/Institutions", "bi-bank"),
+            new("InstitutionTypes", "Institution Types", "/Admin/InstitutionTypes", "bi-tags"),
+            new("Campuses", "Campuses", "/Admin/Campuses", "bi-diagram-3"),
+            new("Departments", "Departments", "/Admin/Departments", "bi-diagram-2"),
+            new("Programs", "Programs", "/Admin/Programs", "bi-mortarboard"),
+            new("ProgramLevels", "Program Levels", "/Admin/ProgramLevels", "bi-bar-chart-steps"),
+            new("Courses", "Courses", "/Admin/Courses", "bi-book"),
+            new("ProgramCourses", "Program Courses", "/Admin/ProgramCourses", "bi-journal-bookmark"),
             new("AcademicSessions", "Academic Sessions", "/Admin/AcademicSessions", "bi-calendar3"),
-            new("Classes", "Classes", "/Admin/Classes", "bi-easel"),
+            new("Terms", "Terms", "/Admin/Terms", "bi-calendar2-range"),
             new("Sections", "Sections", "/Admin/Sections", "bi-grid-3x3-gap"),
-            new("Subjects", "Subjects", "/Admin/Subjects", "bi-book")
+            new("Rooms", "Rooms", "/Admin/Rooms", "bi-door-open")
         ]),
         new("Staff", "User & Staff", "/Admin/Users", "bi-people",
         [
+            new("Persons", "Persons", "/Admin/Persons", "bi-person-vcard"),
             new("Users", "Users", "/Admin/Users", "bi-person-gear"),
             new("Roles", "Roles", "/Admin/Roles", "bi-shield-lock"),
+            new("Permissions", "Permissions", "/Admin/Permissions", "bi-key"),
+            new("RolePermissions", "Role Permissions", "/Admin/RolePermissions", "bi-shield-check"),
             new("UserRoles", "User Roles", "/Admin/UserRoles", "bi-person-check"),
-            new("Employees", "Employees", "/Admin/Employees", "bi-person-badge"),
-            new("Departments", "Departments", "/Admin/Departments", "bi-diagram-2"),
-            new("Designations", "Designations", "/Admin/Designations", "bi-award")
+            new("Staff", "Staff", "/Admin/Staff", "bi-person-badge"),
+            new("Payroll", "Payroll", "/Admin/Payroll", "bi-cash")
         ]),
         new("Students", "Student Management", "/Admin/Students", "bi-mortarboard",
         [
             new("Students", "Students", "/Admin/Students", "bi-person"),
-            new("Admissions", "Student Admission", "/Admin/Admissions", "bi-person-plus"),
-            new("StudentEnrollments", "Student Enrollment", "/Admin/StudentEnrollments", "bi-journal-check"),
+            new("Admissions", "Admissions", "/Admin/Admissions", "bi-person-plus"),
+            new("Enrollments", "Enrollments", "/Admin/Enrollments", "bi-journal-check"),
             new("Guardians", "Guardians", "/Admin/Guardians", "bi-people"),
-            new("StudentGuardians", "Student Guardians", "/Admin/StudentGuardians", "bi-link-45deg")
+            new("StudentGuardians", "Student Guardians", "/Admin/StudentGuardians", "bi-link-45deg"),
+            new("StudentCourses", "Student Courses", "/Admin/StudentCourses", "bi-journal")
         ]),
-        new("Fees", "Fee Management", "/Admin/FeeCategories", "bi-cash-stack",
+        new("Fees", "Fee Management", "/Admin/FeeTypes", "bi-cash-stack",
         [
-            new("FeeCategories", "Fee Categories", "/Admin/FeeCategories", "bi-tags"),
+            new("FeeTypes", "Fee Types", "/Admin/FeeTypes", "bi-tags"),
             new("FeeStructures", "Fee Structures", "/Admin/FeeStructures", "bi-cash-coin"),
-            new("StudentFees", "Student Fees", "/Admin/StudentFees", "bi-receipt"),
-            new("FeeVouchers", "Fee Vouchers", "/Admin/FeeVouchers", "bi-file-earmark-text"),
-            new("FeePayments", "Fee Payments", "/Admin/FeePayments", "bi-credit-card")
+            new("FeeInvoices", "Fee Invoices", "/Admin/FeeInvoices", "bi-file-earmark-text"),
+            new("FeeInvoiceItems", "Fee Invoice Items", "/Admin/FeeInvoiceItems", "bi-receipt"),
+            new("Payments", "Payments", "/Admin/Payments", "bi-credit-card")
         ]),
         new("Attendance", "Attendance", "/Admin/StudentAttendance", "bi-calendar-check",
         [
             new("StudentAttendance", "Student Attendance", "/Admin/StudentAttendance", "bi-calendar2-week"),
-            new("StaffAttendance", "Staff Attendance", "/Admin/StaffAttendance", "bi-person-check")
+            new("StaffAttendance", "Staff Attendance", "/Admin/StaffAttendance", "bi-person-check"),
+            new("LeaveRequests", "Leave Requests", "/Admin/LeaveRequests", "bi-calendar-minus")
         ]),
         new("Exams", "Examination", "/Admin/Exams", "bi-journal-text",
         [
+            new("GradingScales", "Grading Scales", "/Admin/GradingScales", "bi-award"),
+            new("GradingScaleDetails", "Grading Scale Details", "/Admin/GradingScaleDetails", "bi-list-ol"),
             new("Exams", "Exams", "/Admin/Exams", "bi-journal"),
-            new("ExamSubjects", "Exam Subjects", "/Admin/ExamSubjects", "bi-journal-plus"),
+            new("ExamSchedules", "Exam Schedules", "/Admin/ExamSchedules", "bi-calendar-event"),
             new("ExamResults", "Exam Results", "/Admin/ExamResults", "bi-clipboard-data")
         ]),
-        new("Timetable", "Timetable", "/Admin/Timetables", "bi-table",
+        new("Timetable", "Academics", "/Admin/CourseOfferings", "bi-table",
         [
-            new("Timetables", "Class Timetables", "/Admin/Timetables", "bi-calendar-week"),
-            new("TimetablePeriods", "Timetable Periods", "/Admin/TimetablePeriods", "bi-clock")
+            new("CourseOfferings", "Course Offerings", "/Admin/CourseOfferings", "bi-easel"),
+            new("ClassSchedules", "Class Schedules", "/Admin/ClassSchedules", "bi-clock"),
+            new("Assignments", "Assignments", "/Admin/Assignments", "bi-journal-plus"),
+            new("AssignmentSubmissions", "Assignment Submissions", "/Admin/AssignmentSubmissions", "bi-upload")
         ]),
-        new("Other", "Other Management", "/Admin/Announcements", "bi-grid",
+        new("Other", "Campus Services", "/Admin/Notices", "bi-grid",
         [
-            new("Announcements", "Announcements", "/Admin/Announcements", "bi-megaphone"),
-            new("Notifications", "Notifications", "/Admin/Notifications", "bi-bell"),
-            new("Transport", "Transport", "/Admin/Transport", "bi-bus-front"),
-            new("LibraryBooks", "Library Books", "/Admin/LibraryBooks", "bi-bookshelf"),
-            new("BookIssues", "Book Issues", "/Admin/BookIssues", "bi-journal-arrow-up"),
-            new("Expenses", "Expenses", "/Admin/Expenses", "bi-wallet2")
+            new("Notices", "Notices", "/Admin/Notices", "bi-megaphone"),
+            new("Books", "Books", "/Admin/Books", "bi-bookshelf"),
+            new("BookCopies", "Book Copies", "/Admin/BookCopies", "bi-upc"),
+            new("BookLoans", "Book Loans", "/Admin/BookLoans", "bi-journal-arrow-up"),
+            new("Hostels", "Hostels", "/Admin/Hostels", "bi-house"),
+            new("HostelAllocations", "Hostel Allocations", "/Admin/HostelAllocations", "bi-door-closed"),
+            new("Vehicles", "Vehicles", "/Admin/Vehicles", "bi-truck"),
+            new("TransportRoutes", "Transport Routes", "/Admin/TransportRoutes", "bi-bus-front"),
+            new("StudentTransport", "Student Transport", "/Admin/StudentTransport", "bi-signpost"),
+            new("AuditLogs", "Audit Logs", "/Admin/AuditLogs", "bi-clipboard-data")
         ]),
         new("System", "System", "/Admin/Profile", "bi-gear",
         [
@@ -95,9 +113,9 @@ public static class AdminNavCatalog
     public static readonly NavMain[] Main =
     [
         new("Dashboard", "Dashboard", "/Admin/Dashboard", [Section("Dashboard")]),
-        new("School", "School Management", "/Admin/Schools", [Section("School")]),
+        new("School", "Institution Setup", "/Admin/Institutions", [Section("School")]),
         new("Students", "Student Management", "/Admin/Students", [Section("Students")]),
-        new("Fees", "Fee Management", "/Admin/FeeCategories", [Section("Fees")]),
+        new("Fees", "Fee Management", "/Admin/FeeTypes", [Section("Fees")]),
         new("Modules", "Modules", "/Admin/Users",
         [
             Section("Staff"),

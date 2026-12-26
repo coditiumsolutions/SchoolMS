@@ -1,0 +1,93 @@
+@model CrudListViewModel
+@{
+    ViewData["Title"] = Model.Title;
+    var schema = (SchemaTable)ViewData["Schema"]!;
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/Admin/Dashboard">Dashboard</a></li>
+        <li class="breadcrumb-item active">@Model.Title</li>
+    </ol>
+</nav>
+
+<div class="page-head">
+    <div>
+        <h1><i class="bi bi-table me-2"></i>@Model.Title</h1>
+        <p>Manage @Model.Title.ToLowerInvariant() records from the SchoolMS2 database.</p>
+    </div>
+    @if (!Model.ReadOnly)
+    {
+        <a class="btn btn-navy" href="/Admin/@Model.Table/Create">
+            <i class="bi bi-plus-lg"></i> Add @Model.Singular
+        </a>
+    }
+</div>
+
+@if (TempData["Success"] is string success)
+{
+    <div class="alert alert-success">@success</div>
+}
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+@if (ViewData["Error"] is string loadError)
+{
+    <div class="alert alert-danger">@loadError</div>
+}
+
+<div class="table-card">
+    <form class="toolbar" method="get" action="/Admin/@Model.Table">
+        <input class="form-control" name="q" value="@Model.Query" placeholder="Search @Model.Title.ToLowerInvariant()" />
+        <button class="btn btn-navy" type="submit">Filter</button>
+        <a class="btn btn-soft" href="/Admin/@Model.Table">Reset</a>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    @foreach (var label in Model.ColumnLabels)
+                    {
+                        <th>@label</th>
+                    }
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            @if (Model.Records.Count == 0)
+            {
+                <tr>
+                    <td colspan="@(Model.ColumnLabels.Count + 1)" class="text-center muted py-4">No @Model.Title.ToLowerInvariant() found.</td>
+                </tr>
+            }
+            else
+            {
+                foreach (var record in Model.Records)
+                {
+                    <tr>
+                        @foreach (var column in Model.Columns)
+                        {
+                            <td>@record.Display(column)</td>
+                        }
+                        <td>
+                            <div class="action-btns">
+                                <a class="btn btn-soft" href="/Admin/@Model.Table/Details/@record.Id" title="View"><i class="bi bi-eye"></i></a>
+                                @if (!Model.ReadOnly)
+                                {
+                                    <a class="btn btn-soft" href="/Admin/@Model.Table/Edit/@record.Id" title="Edit"><i class="bi bi-pencil"></i></a>
+                                    <a class="btn btn-soft" href="/Admin/@Model.Table/Delete/@record.Id" title="Delete"><i class="bi bi-trash"></i></a>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+            </tbody>
+        </table>
+    </div>
+    <div class="pagination-bar">
+        <span>@Model.Records.Count record@(Model.Records.Count == 1 ? "" : "s")</span>
+    </div>
+</div>

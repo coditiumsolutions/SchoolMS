@@ -1,0 +1,117 @@
+@model CrudFormViewModel
+@{
+    var schema = (SchemaTable)ViewData["Schema"]!;
+}
+
+<div asp-validation-summary="All" class="alert alert-danger"></div>
+
+<div class="row g-3">
+@foreach (var column in schema.Columns)
+{
+    var compositePk = column.IsPrimaryKey && !column.IsIdentity;
+    if (column.HideOnForm && !compositePk) { continue; }
+    if (column.IsIdentity || column.IsComputed) { continue; }
+
+    var label = RecordsController.DisplayLabel(column);
+    var value = Model.Fields.GetValueOrDefault(column.Name);
+    var required = !column.IsNullable && !column.IsPassword && column.ClrKind != "bool";
+    var fieldName = "Fields[" + column.Name + "]";
+    var readOnlyPk = Model.IsEdit && compositePk;
+
+    <div class="@(column.ClrKind == "string" && (column.MaxLength is null or > 200) ? "col-12" : "col-md-4")">
+        <label class="form-label" for="@column.Name">@label</label>
+        @if (column.IsPassword)
+        {
+            <input class="form-control" type="password" id="@column.Name" name="@fieldName" value="" placeholder="@(Model.IsEdit ? "Leave blank to keep current password" : "Enter password")" autocomplete="new-password" />
+        }
+        else if (column.FkTable is not null)
+        {
+            <select class="form-select" id="@column.Name" name="@fieldName" disabled="@readOnlyPk">
+                <option value="">Select @label</option>
+                @foreach (var item in Model.Lookups.GetValueOrDefault(column.Name) ?? [])
+                {
+                    if (item.Value == value)
+                    {
+                        <option value="@item.Value" selected>@item.Text</option>
+                    }
+                    else
+                    {
+                        <option value="@item.Value">@item.Text</option>
+                    }
+                }
+            </select>
+            @if (readOnlyPk)
+            {
+                <input type="hidden" name="@fieldName" value="@value" />
+            }
+        }
+        else if (column.Options.Length > 0)
+        {
+            <select class="form-select" id="@column.Name" name="@fieldName">
+                @if (column.IsNullable)
+                {
+                    <option value="">Select @label</option>
+                }
+                @for (var i = 0; i < column.Options.Length; i++)
+                {
+                    if (column.Options[i] == value)
+                    {
+                        <option value="@column.Options[i]" selected>@column.OptionLabels[i]</option>
+                    }
+                    else
+                    {
+                        <option value="@column.Options[i]">@column.OptionLabels[i]</option>
+                    }
+                }
+            </select>
+        }
+        else if (column.ClrKind == "bool")
+        {
+            <select class="form-select" id="@column.Name" name="@fieldName">
+                @if (value == "true")
+                {
+                    <option value="true" selected>Yes</option>
+                    <option value="false">No</option>
+                }
+                else
+                {
+                    <option value="true">Yes</option>
+                    <option value="false" selected>No</option>
+                }
+            </select>
+        }
+        else if (column.ClrKind == "date")
+        {
+            <input class="form-control" type="date" id="@column.Name" name="@fieldName" value="@value" />
+        }
+        else if (column.ClrKind == "datetime")
+        {
+            <input class="form-control" type="datetime-local" id="@column.Name" name="@fieldName" value="@value" />
+        }
+        else if (column.ClrKind == "time")
+        {
+            <input class="form-control" type="time" id="@column.Name" name="@fieldName" value="@value" />
+        }
+        else if (column.ClrKind is "int" or "long" or "short" or "byte" or "decimal")
+        {
+            <input class="form-control" type="number" step="@(column.ClrKind == "decimal" ? "0.01" : "1")" id="@column.Name" name="@fieldName" value="@value" readonly="@readOnlyPk" />
+        }
+        else if (column.ClrKind == "string" && (column.MaxLength is null || column.MaxLength > 200 || column.Name is "Body" or "Details" or "Description" or "Reason" or "Address"))
+        {
+            <textarea class="form-control" id="@column.Name" name="@fieldName" rows="3">@value</textarea>
+        }
+        else
+        {
+            <input class="form-control" type="@(column.Name.Contains("Email", StringComparison.OrdinalIgnoreCase) ? "email" : "text")" id="@column.Name" name="@fieldName" value="@value" maxlength="@column.MaxLength" />
+        }
+        @if (required)
+        {
+            <span class="text-danger">@Html.ValidationMessage("Fields[" + column.Name + "]")</span>
+        }
+        else
+        {
+            <span class="text-danger">@Html.ValidationMessage("Fields[" + column.Name + "]")</span>
+        }
+    </div>
+}
+</div>

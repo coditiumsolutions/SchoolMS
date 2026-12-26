@@ -4,13 +4,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddSingleton<DbConnectionFactory>();
-builder.Services.AddScoped<StudentRepository>();
-builder.Services.AddScoped<SchoolRepository>();
-builder.Services.AddScoped<BranchRepository>();
-builder.Services.AddScoped<AcademicSessionRepository>();
-builder.Services.AddScoped<ClassRepository>();
-builder.Services.AddScoped<SectionRepository>();
-builder.Services.AddScoped<SubjectRepository>();
+builder.Services.AddScoped<CrudRepository>();
 
 var app = builder.Build();
 
@@ -24,6 +18,12 @@ app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseRouting();
 app.UseAuthorization();
+
+app.MapControllerRoute(
+    name: "admin-records",
+    pattern: "Admin/{table}/{action=Index}/{id?}",
+    defaults: new { area = "Admin", controller = "Records" },
+    constraints: new { table = new SchemaTableRouteConstraint() });
 
 app.MapControllerRoute(
     name: "areas",

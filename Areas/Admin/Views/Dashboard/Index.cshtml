@@ -9,9 +9,14 @@
 <div class="page-head">
     <div>
         <h1>Dashboard Overview</h1>
-        <p>School operations summary for session 2026-2027.</p>
+        <p>Institution operations summary from the SchoolMS2 database.</p>
     </div>
 </div>
+
+@if (ViewData["Error"] is string loadError)
+{
+    <div class="alert alert-danger">@loadError</div>
+}
 
 <div class="row g-3 mb-4">
     @foreach (var stat in Model.Stats)

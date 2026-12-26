@@ -6,10 +6,25 @@ namespace SchoolMS.Areas.Admin.Controllers;
 [Area("Admin")]
 public class DashboardController : Controller
 {
-    public IActionResult Index()
+    private readonly DbConnectionFactory _db;
+
+    public DashboardController(DbConnectionFactory db)
+    {
+        _db = db;
+    }
+
+    public async Task<IActionResult> Index()
     {
         ViewData["Title"] = "Dashboard Overview";
         ViewData["ActiveMenu"] = "Dashboard";
-        return View(DashboardFactory.Admin());
+        try
+        {
+            return View(await DashboardFactory.AdminAsync(_db));
+        }
+        catch (Exception ex)
+        {
+            ViewData["Error"] = "Unable to load dashboard data from SchoolMS2. " + ex.Message;
+            return View(DashboardFactory.Admin());
+        }
     }
 }

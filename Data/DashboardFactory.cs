@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.Text.Json;
+using Microsoft.Data.SqlClient;
 using SchoolMS.Models;
 
 namespace SchoolMS.Data;
@@ -39,6 +41,197 @@ public static class DashboardFactory
             FeeChartJson = JsonSerializer.Serialize(new { labels = SampleData.MonthLabels, values = SampleData.MonthlyFeeCollection }),
             AttendanceChartJson = JsonSerializer.Serialize(new { labels = SampleData.WeekDays, present = SampleData.AttendancePresent, absent = SampleData.AttendanceAbsent, late = SampleData.AttendanceLate }),
             EnrollmentChartJson = JsonSerializer.Serialize(new { labels = SampleData.EnrollmentLabels, values = SampleData.EnrollmentByClass })
+        };
+    }
+
+    public static async Task<AdminDashboardViewModel> AdminAsync(DbConnectionFactory db)
+    {
+        await using var connection = db.Create();
+        await connection.OpenAsync();
+
+        async Task<int> ScalarInt(string sql)
+        {
+            await using var command = new SqlCommand(sql, connection);
+            return Convert.ToInt32(await command.ExecuteScalarAsync() ?? 0);
+        }
+
+        async Task<decimal> ScalarDecimal(string sql)
+        {
+            await using var command = new SqlCommand(sql, connection);
+            var value = await command.ExecuteScalarAsync();
+            return value is null or DBNull ? 0 : Convert.ToDecimal(value);
+        }
+
+        var students = await ScalarInt("SELECT COUNT(*) FROM dbo.Students;");
+        var teachers = await ScalarInt("SELECT COUNT(*) FROM dbo.Staff WHERE IsTeacher = 1 AND LeavingDate IS NULL;");
+        var staff = await ScalarInt("SELECT COUNT(*) FROM dbo.Staff WHERE LeavingDate IS NULL;");
+        var sections = await ScalarInt("SELECT COUNT(*) FROM dbo.Sections;");
+        var collected = await ScalarDecimal("SELECT ISNULL(SUM(Amount),0) FROM dbo.Payments;");
+        var pending = await ScalarInt("SELECT COUNT(*) FROM dbo.FeeInvoices WHERE Status IN (N'Unpaid', N'Partial');");
+        var studentMarked = await ScalarInt("SELECT COUNT(*) FROM dbo.StudentAttendance WHERE AttendanceDate = CONVERT(date, GETDATE());");
+        var studentPresent = await ScalarInt("SELECT COUNT(*) FROM dbo.StudentAttendance WHERE AttendanceDate = CONVERT(date, GETDATE()) AND Status = 'P';");
+        var staffMarked = await ScalarInt("SELECT COUNT(*) FROM dbo.StaffAttendance WHERE AttendanceDate = CONVERT(date, GETDATE());");
+        var staffPresent = await ScalarInt("SELECT COUNT(*) FROM dbo.StaffAttendance WHERE AttendanceDate = CONVERT(date, GETDATE()) AND Status = 'P';");
+
+        var admissions = new List<List<string>>();
+        await using (var command = new SqlCommand("""
+            SELECT TOP (6) a.AdmissionID, LTRIM(RTRIM(ISNULL(p.FirstName,N'') + N' ' + ISNULL(p.LastName,N''))), pr.Name, a.ApplicationDate, a.Status
+            FROM dbo.Admissions a
+            INNER JOIN dbo.Persons p ON p.PersonID = a.PersonID
+            INNER JOIN dbo.Programs pr ON pr.ProgramID = a.ProgramID
+            ORDER BY a.ApplicationDate DESC, a.AdmissionID DESC;
+            """, connection))
+        await using (var reader = await command.ExecuteReaderAsync())
+        {
+            while (await reader.ReadAsync())
+            {
+                admissions.Add(
+                [
+                    reader.GetInt32(0).ToString(CultureInfo.InvariantCulture),
+                    reader.GetString(1),
+                    reader.GetString(2),
+                    reader.GetDateTime(3).ToString("dd MMM yyyy"),
+                    reader.GetString(4)
+                ]);
+            }
+        }
+
+        var payments = new List<List<string>>();
+        await using (var command = new SqlCommand("""
+            SELECT TOP (6) p.PaymentID, i.InvoiceNo, p.Amount, p.PaymentDate, p.Method
+            FROM dbo.Payments p
+            INNER JOIN dbo.FeeInvoices i ON i.InvoiceID = p.InvoiceID
+            ORDER BY p.PaymentDate DESC, p.PaymentID DESC;
+            """, connection))
+        await using (var reader = await command.ExecuteReaderAsync())
+        {
+            while (await reader.ReadAsync())
+            {
+                payments.Add(
+                [
+                    reader.GetInt32(0).ToString(CultureInfo.InvariantCulture),
+                    reader.GetString(1),
+                    "PKR " + reader.GetDecimal(2).ToString("N0"),
+                    reader.GetDateTime(3).ToString("dd MMM yyyy"),
+                    reader.GetString(4)
+                ]);
+            }
+        }
+
+        var monthLabels = new List<string>();
+        var monthValues = new List<decimal>();
+        await using (var command = new SqlCommand("""
+            SELECT YEAR(PaymentDate) AS Y, MONTH(PaymentDate) AS M, SUM(Amount) AS Total
+            FROM dbo.Payments
+            GROUP BY YEAR(PaymentDate), MONTH(PaymentDate)
+            ORDER BY Y, M;
+            """, connection))
+        await using (var reader = await command.ExecuteReaderAsync())
+        {
+            while (await reader.ReadAsync())
+            {
+                monthLabels.Add(CultureInfo.InvariantCulture.DateTimeFormat.GetAbbreviatedMonthName(reader.GetInt32(1)) + " " + reader.GetInt32(0));
+                monthValues.Add(reader.GetDecimal(2));
+            }
+        }
+
+        if (monthLabels.Count == 0)
+        {
+            monthLabels.AddRange(["No data"]);
+            monthValues.Add(0);
+        }
+
+        var attendanceLabels = new List<string>();
+        var present = new List<int>();
+        var absent = new List<int>();
+        var late = new List<int>();
+        await using (var command = new SqlCommand("""
+            SELECT AttendanceDate,
+                   SUM(CASE WHEN Status = 'P' THEN 1 ELSE 0 END) AS PresentCount,
+                   SUM(CASE WHEN Status = 'A' THEN 1 ELSE 0 END) AS AbsentCount,
+                   SUM(CASE WHEN Status = 'L' THEN 1 ELSE 0 END) AS LateCount
+            FROM dbo.StudentAttendance
+            GROUP BY AttendanceDate
+            ORDER BY AttendanceDate;
+            """, connection))
+        await using (var reader = await command.ExecuteReaderAsync())
+        {
+            while (await reader.ReadAsync())
+            {
+                attendanceLabels.Add(reader.GetDateTime(0).ToString("dd MMM"));
+                present.Add(reader.GetInt32(1));
+                absent.Add(reader.GetInt32(2));
+                late.Add(reader.GetInt32(3));
+            }
+        }
+
+        if (attendanceLabels.Count == 0)
+        {
+            attendanceLabels.Add("No data");
+            present.Add(0);
+            absent.Add(0);
+            late.Add(0);
+        }
+
+        var enrollmentLabels = new List<string>();
+        var enrollmentValues = new List<int>();
+        await using (var command = new SqlCommand("""
+            SELECT l.Name, COUNT(*) AS Total
+            FROM dbo.Enrollments e
+            INNER JOIN dbo.Sections s ON s.SectionID = e.SectionID
+            INNER JOIN dbo.ProgramLevels l ON l.LevelID = s.LevelID
+            GROUP BY l.Name, l.SortOrder
+            ORDER BY l.SortOrder, l.Name;
+            """, connection))
+        await using (var reader = await command.ExecuteReaderAsync())
+        {
+            while (await reader.ReadAsync())
+            {
+                enrollmentLabels.Add(reader.GetString(0));
+                enrollmentValues.Add(reader.GetInt32(1));
+            }
+        }
+
+        if (enrollmentLabels.Count == 0)
+        {
+            enrollmentLabels.Add("No data");
+            enrollmentValues.Add(0);
+        }
+
+        string Percent(int part, int total) => total == 0 ? "0%" : Math.Round(part * 100m / total) + "%";
+
+        return new AdminDashboardViewModel
+        {
+            Stats =
+            [
+                new StatCard { Label = "Total Students", Value = students.ToString("N0"), Hint = "Registered in SchoolMS2", Icon = "bi-mortarboard", Tone = "navy" },
+                new StatCard { Label = "Total Teachers", Value = teachers.ToString("N0"), Hint = "Active teaching staff", Icon = "bi-person-workspace", Tone = "blue" },
+                new StatCard { Label = "Total Staff", Value = staff.ToString("N0"), Hint = "Including support staff", Icon = "bi-people", Tone = "teal" },
+                new StatCard { Label = "Total Sections", Value = sections.ToString("N0"), Hint = "Current program sections", Icon = "bi-building", Tone = "gold" },
+                new StatCard { Label = "Total Fee Collection", Value = "PKR " + collected.ToString("N0"), Hint = "Recorded payments", Icon = "bi-cash-stack", Tone = "green" },
+                new StatCard { Label = "Pending Invoices", Value = pending.ToString("N0"), Hint = "Unpaid or partial invoices", Icon = "bi-exclamation-circle", Tone = "orange" },
+                new StatCard { Label = "Today's Student Attendance", Value = Percent(studentPresent, studentMarked), Hint = studentPresent + " present of " + studentMarked, Icon = "bi-calendar-check", Tone = "blue" },
+                new StatCard { Label = "Today's Staff Attendance", Value = Percent(staffPresent, staffMarked), Hint = staffPresent + " present of " + staffMarked, Icon = "bi-person-check", Tone = "navy" }
+            ],
+            RecentAdmissions = new DashboardTable
+            {
+                Title = "Recent Admissions",
+                LinkText = "View all",
+                LinkUrl = "/Admin/Admissions",
+                Columns = ["Admission ID", "Applicant", "Program", "Applied On", "Status"],
+                Rows = admissions
+            },
+            RecentPayments = new DashboardTable
+            {
+                Title = "Recent Fee Payments",
+                LinkText = "View all",
+                LinkUrl = "/Admin/Payments",
+                Columns = ["Payment", "Invoice", "Amount", "Date", "Method"],
+                Rows = payments
+            },
+            FeeChartJson = JsonSerializer.Serialize(new { labels = monthLabels, values = monthValues }),
+            AttendanceChartJson = JsonSerializer.Serialize(new { labels = attendanceLabels, present, absent, late }),
+            EnrollmentChartJson = JsonSerializer.Serialize(new { labels = enrollmentLabels, values = enrollmentValues })
         };
     }
 
