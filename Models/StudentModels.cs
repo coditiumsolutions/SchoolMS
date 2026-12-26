@@ -6,8 +6,9 @@ namespace SchoolMS.Models;
 public class Student
 {
     public int StudentId { get; set; }
-    public int SchoolId { get; set; }
     public int BranchId { get; set; }
+    public int? ClassId { get; set; }
+    public int? SectionId { get; set; }
     public string StudentCode { get; set; } = string.Empty;
     public string FullName { get; set; } = string.Empty;
     public string? Gender { get; set; }
@@ -20,6 +21,7 @@ public class Student
     public string? PhotoPath { get; set; }
     public bool IsActive { get; set; } = true;
     public DateTime CreatedAt { get; set; }
+    public int SchoolId { get; set; }
     public string SchoolName { get; set; } = string.Empty;
     public string BranchName { get; set; } = string.Empty;
     public string? ClassName { get; set; }
@@ -35,22 +37,28 @@ public class StudentListViewModel
 {
     public string? Query { get; set; }
     public int? SchoolId { get; set; }
+    public int? BranchId { get; set; }
+    public int? ClassId { get; set; }
     public string? Status { get; set; }
     public List<Student> Students { get; set; } = [];
     public List<SelectListItem> Schools { get; set; } = [];
+    public List<SelectListItem> Branches { get; set; } = [];
+    public List<SelectListItem> Classes { get; set; } = [];
 }
 
 public class StudentFormViewModel
 {
     public int StudentId { get; set; }
 
-    [Range(1, int.MaxValue, ErrorMessage = "School is required.")]
-    [Display(Name = "School")]
-    public int SchoolId { get; set; }
-
     [Range(1, int.MaxValue, ErrorMessage = "Branch is required.")]
     [Display(Name = "Branch")]
     public int BranchId { get; set; }
+
+    [Display(Name = "Class")]
+    public int? ClassId { get; set; }
+
+    [Display(Name = "Section")]
+    public int? SectionId { get; set; }
 
     [Required(ErrorMessage = "Student code is required.")]
     [StringLength(50)]
@@ -94,8 +102,9 @@ public class StudentFormViewModel
     [Display(Name = "Status")]
     public bool IsActive { get; set; } = true;
 
-    public List<SelectListItem> Schools { get; set; } = [];
-    public List<BranchOption> Branches { get; set; } = [];
+    public List<SelectListItem> Branches { get; set; } = [];
+    public List<ClassOption> Classes { get; set; } = [];
+    public List<SectionOption> Sections { get; set; } = [];
 }
 
 public class BranchOption
@@ -103,6 +112,20 @@ public class BranchOption
     public int BranchId { get; set; }
     public int SchoolId { get; set; }
     public string BranchName { get; set; } = string.Empty;
+}
+
+public class ClassOption
+{
+    public int ClassId { get; set; }
+    public int BranchId { get; set; }
+    public string ClassName { get; set; } = string.Empty;
+}
+
+public class SectionOption
+{
+    public int SectionId { get; set; }
+    public int ClassId { get; set; }
+    public string SectionName { get; set; } = string.Empty;
 }
 
 public class LookupItem

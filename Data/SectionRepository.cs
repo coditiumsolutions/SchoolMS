@@ -21,19 +21,21 @@ public sealed class SectionRepository
 
         await using var command = new SqlCommand("""
             SELECT s.SectionId, s.ClassId, s.SectionName, s.Capacity, s.IsActive,
-                   c.ClassName, c.ClassCode, c.SchoolId, sch.SchoolName
+                   c.ClassName, c.ClassCode, c.BranchId, b.BranchName, b.SchoolId, sch.SchoolName
             FROM dbo.Sections s
             INNER JOIN dbo.Classes c ON c.ClassId = s.ClassId
-            INNER JOIN dbo.Schools sch ON sch.SchoolId = c.SchoolId
+            INNER JOIN dbo.Branches b ON b.BranchId = c.BranchId
+            INNER JOIN dbo.Schools sch ON sch.SchoolId = b.SchoolId
             WHERE (@Query IS NULL
                    OR s.SectionName LIKE @Like
                    OR c.ClassName LIKE @Like
                    OR c.ClassCode LIKE @Like
+                   OR b.BranchName LIKE @Like
                    OR sch.SchoolName LIKE @Like)
-              AND (@SchoolId IS NULL OR c.SchoolId = @SchoolId)
+              AND (@SchoolId IS NULL OR b.SchoolId = @SchoolId)
               AND (@ClassId IS NULL OR s.ClassId = @ClassId)
               AND (@IsActive IS NULL OR s.IsActive = @IsActive)
-            ORDER BY sch.SchoolName, CASE WHEN c.DisplayOrder IS NULL THEN 1 ELSE 0 END, c.DisplayOrder, c.ClassName, s.SectionName, s.SectionId;
+            ORDER BY sch.SchoolName, b.BranchName, CASE WHEN c.DisplayOrder IS NULL THEN 1 ELSE 0 END, c.DisplayOrder, c.ClassName, s.SectionName, s.SectionId;
             """, connection);
 
         var trimmed = string.IsNullOrWhiteSpace(query) ? null : query.Trim();
@@ -63,10 +65,11 @@ public sealed class SectionRepository
         await connection.OpenAsync();
         await using var command = new SqlCommand("""
             SELECT s.SectionId, s.ClassId, s.SectionName, s.Capacity, s.IsActive,
-                   c.ClassName, c.ClassCode, c.SchoolId, sch.SchoolName
+                   c.ClassName, c.ClassCode, c.BranchId, b.BranchName, b.SchoolId, sch.SchoolName
             FROM dbo.Sections s
             INNER JOIN dbo.Classes c ON c.ClassId = s.ClassId
-            INNER JOIN dbo.Schools sch ON sch.SchoolId = c.SchoolId
+            INNER JOIN dbo.Branches b ON b.BranchId = c.BranchId
+            INNER JOIN dbo.Schools sch ON sch.SchoolId = b.SchoolId
             WHERE s.SectionId = @SectionId;
             """, connection);
         command.Parameters.AddWithValue("@SectionId", sectionId);
@@ -119,7 +122,8 @@ public sealed class SectionRepository
         await using var connection = _db.Create();
         await connection.OpenAsync();
         await using var command = new SqlCommand("""
-            SELECT CASE WHEN EXISTS (SELECT 1 FROM dbo.Admissions WHERE SectionId = @SectionId)
+            SELECT CASE WHEN EXISTS (SELECT 1 FROM dbo.Students WHERE SectionId = @SectionId)
+                          OR EXISTS (SELECT 1 FROM dbo.Admissions WHERE SectionId = @SectionId)
                           OR EXISTS (SELECT 1 FROM dbo.StudentEnrollments WHERE SectionId = @SectionId)
                           OR EXISTS (SELECT 1 FROM dbo.Timetables WHERE SectionId = @SectionId)
                      THEN 1 ELSE 0 END;
@@ -187,12 +191,13 @@ public sealed class SectionRepository
         await using var connection = _db.Create();
         await connection.OpenAsync();
         await using var command = new SqlCommand("""
-            SELECT c.ClassId, c.ClassName, sch.SchoolName
+            SELECT c.ClassId, c.ClassName, b.BranchName, sch.SchoolName
             FROM dbo.Classes c
-            INNER JOIN dbo.Schools sch ON sch.SchoolId = c.SchoolId
+            INNER JOIN dbo.Branches b ON b.BranchId = c.BranchId
+            INNER JOIN dbo.Schools sch ON sch.SchoolId = b.SchoolId
             WHERE (c.IsActive = 1 OR c.ClassId = @SelectedId)
-              AND (@SchoolId IS NULL OR c.SchoolId = @SchoolId OR c.ClassId = @SelectedId)
-            ORDER BY sch.SchoolName, CASE WHEN c.DisplayOrder IS NULL THEN 1 ELSE 0 END, c.DisplayOrder, c.ClassName;
+              AND (@SchoolId IS NULL OR b.SchoolId = @SchoolId OR c.ClassId = @SelectedId)
+            ORDER BY sch.SchoolName, b.BranchName, CASE WHEN c.DisplayOrder IS NULL THEN 1 ELSE 0 END, c.DisplayOrder, c.ClassName;
             """, connection);
         command.Parameters.AddWithValue("@SelectedId", selectedId is > 0 ? selectedId : 0);
         command.Parameters.AddWithValue("@SchoolId", schoolId is > 0 ? schoolId : DBNull.Value);
@@ -201,7 +206,7 @@ public sealed class SectionRepository
         while (await reader.ReadAsync())
         {
             var id = reader.GetInt32(0);
-            var text = reader.GetString(1) + " · " + reader.GetString(2);
+            var text = reader.GetString(1) + " · " + reader.GetString(2) + " · " + reader.GetString(3);
             items.Add(new SelectListItem(text, id.ToString(), selectedId == id));
         }
 
@@ -225,7 +230,9 @@ public sealed class SectionRepository
         IsActive = reader.GetBoolean(4),
         ClassName = reader.GetString(5),
         ClassCode = reader.IsDBNull(6) ? null : reader.GetString(6),
-        SchoolId = reader.GetInt32(7),
-        SchoolName = reader.GetString(8)
+        BranchId = reader.GetInt32(7),
+        BranchName = reader.GetString(8),
+        SchoolId = reader.GetInt32(9),
+        SchoolName = reader.GetString(10)
     };
 }

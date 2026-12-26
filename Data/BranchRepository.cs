@@ -116,7 +116,9 @@ public sealed class BranchRepository
         await using var connection = _db.Create();
         await connection.OpenAsync();
         await using var command = new SqlCommand("""
-            SELECT CASE WHEN EXISTS (SELECT 1 FROM dbo.Students WHERE BranchId = @BranchId)
+            SELECT CASE WHEN EXISTS (SELECT 1 FROM dbo.Classes WHERE BranchId = @BranchId)
+                          OR EXISTS (SELECT 1 FROM dbo.Subjects WHERE BranchId = @BranchId)
+                          OR EXISTS (SELECT 1 FROM dbo.Students WHERE BranchId = @BranchId)
                           OR EXISTS (SELECT 1 FROM dbo.Users WHERE BranchId = @BranchId)
                           OR EXISTS (SELECT 1 FROM dbo.Employees WHERE BranchId = @BranchId)
                           OR EXISTS (SELECT 1 FROM dbo.FeeStructures WHERE BranchId = @BranchId)

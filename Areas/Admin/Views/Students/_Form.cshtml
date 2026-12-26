@@ -4,29 +4,47 @@
 
 <div class="row g-3">
     <div class="col-md-6">
-        <label asp-for="SchoolId" class="form-label"></label>
-        <select asp-for="SchoolId" asp-items="Model.Schools" class="form-select" id="SchoolId">
-            <option value="">Select School</option>
-        </select>
-        <span asp-validation-for="SchoolId" class="text-danger"></span>
-    </div>
-    <div class="col-md-6">
         <label asp-for="BranchId" class="form-label"></label>
-        <select asp-for="BranchId" class="form-select" id="BranchId">
+        <select asp-for="BranchId" asp-items="Model.Branches" class="form-select" id="BranchId">
             <option value="">Select Branch</option>
-            @foreach (var branch in Model.Branches)
+        </select>
+        <span asp-validation-for="BranchId" class="text-danger"></span>
+    </div>
+    <div class="col-md-3">
+        <label asp-for="ClassId" class="form-label"></label>
+        <select asp-for="ClassId" class="form-select" id="ClassId">
+            <option value="">Select Class</option>
+            @foreach (var schoolClass in Model.Classes)
             {
-                if (Model.BranchId == branch.BranchId)
+                if (Model.ClassId == schoolClass.ClassId)
                 {
-                    <option value="@branch.BranchId" data-school="@branch.SchoolId" selected>@branch.BranchName</option>
+                    <option value="@schoolClass.ClassId" data-branch="@schoolClass.BranchId" selected>@schoolClass.ClassName</option>
                 }
                 else
                 {
-                    <option value="@branch.BranchId" data-school="@branch.SchoolId">@branch.BranchName</option>
+                    <option value="@schoolClass.ClassId" data-branch="@schoolClass.BranchId">@schoolClass.ClassName</option>
                 }
             }
         </select>
-        <span asp-validation-for="BranchId" class="text-danger"></span>
+        <span asp-validation-for="ClassId" class="text-danger"></span>
+    </div>
+    <div class="col-md-3">
+        <label asp-for="SectionId" class="form-label"></label>
+        <select asp-for="SectionId" class="form-select" id="SectionId">
+            <option value="">Select Section</option>
+            @foreach (var classSection in Model.Sections)
+            {
+                if (Model.SectionId == classSection.SectionId)
+                {
+                    <option value="@classSection.SectionId" data-class="@classSection.ClassId" selected>@classSection.SectionName</option>
+                }
+                else
+                {
+                    <option value="@classSection.SectionId" data-class="@classSection.ClassId">@classSection.SectionName</option>
+                }
+            }
+        </select>
+        <span asp-validation-for="SectionId" class="text-danger"></span>
     </div>
     <div class="col-md-6">
         <label asp-for="StudentCode" class="form-label"></label>

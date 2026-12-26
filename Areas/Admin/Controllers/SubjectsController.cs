@@ -15,7 +15,7 @@ public class SubjectsController : Controller
         _subjects = subjects;
     }
 
-    public async Task<IActionResult> Index(string? q, int? schoolId, string? status)
+    public async Task<IActionResult> Index(string? q, int? schoolId, int? branchId, string? status)
     {
         ViewData["Title"] = "Subjects";
         ViewData["ActiveMenu"] = "Subjects";
@@ -26,16 +26,18 @@ public class SubjectsController : Controller
             {
                 Query = q,
                 SchoolId = schoolId,
+                BranchId = branchId,
                 Status = status,
-                Subjects = await _subjects.GetAllAsync(q, schoolId, status),
-                Schools = await _subjects.GetSchoolOptionsAsync(schoolId)
+                Subjects = await _subjects.GetAllAsync(q, schoolId, branchId, status),
+                Schools = await _subjects.GetSchoolOptionsAsync(schoolId),
+                Branches = await _subjects.GetBranchOptionsAsync(branchId, schoolId)
             };
             return View(model);
         }
         catch (Exception ex)
         {
             ViewData["Error"] = "Unable to load subjects from the database. " + ex.Message;
-            return View(new SubjectListViewModel { Query = q, SchoolId = schoolId, Status = status });
+            return View(new SubjectListViewModel { Query = q, SchoolId = schoolId, BranchId = branchId, Status = status });
         }
     }
 
@@ -156,34 +158,34 @@ public class SubjectsController : Controller
 
     private async Task ValidateSubjectAsync(SubjectFormViewModel model)
     {
-        if (model.SchoolId > 0 && !await _subjects.SchoolExistsAsync(model.SchoolId))
+        if (model.BranchId > 0 && !await _subjects.BranchExistsAsync(model.BranchId))
         {
-            ModelState.AddModelError(nameof(model.SchoolId), "Selected school was not found.");
+            ModelState.AddModelError(nameof(model.BranchId), "Selected branch was not found.");
         }
 
-        if (model.SchoolId > 0 && !string.IsNullOrWhiteSpace(model.SubjectName) &&
-            await _subjects.NameExistsAsync(model.SchoolId, model.SubjectName, model.SubjectId > 0 ? model.SubjectId : null))
+        if (model.BranchId > 0 && !string.IsNullOrWhiteSpace(model.SubjectName) &&
+            await _subjects.NameExistsAsync(model.BranchId, model.SubjectName, model.SubjectId > 0 ? model.SubjectId : null))
         {
-            ModelState.AddModelError(nameof(model.SubjectName), "This subject name already exists for the selected school.");
+            ModelState.AddModelError(nameof(model.SubjectName), "This subject name already exists for the selected branch.");
         }
 
-        if (model.SchoolId > 0 && !string.IsNullOrWhiteSpace(model.SubjectCode) &&
-            await _subjects.CodeExistsAsync(model.SchoolId, model.SubjectCode, model.SubjectId > 0 ? model.SubjectId : null))
+        if (model.BranchId > 0 && !string.IsNullOrWhiteSpace(model.SubjectCode) &&
+            await _subjects.CodeExistsAsync(model.BranchId, model.SubjectCode, model.SubjectId > 0 ? model.SubjectId : null))
         {
-            ModelState.AddModelError(nameof(model.SubjectCode), "This subject code already exists for the selected school.");
+            ModelState.AddModelError(nameof(model.SubjectCode), "This subject code already exists for the selected branch.");
         }
     }
 
     private async Task<SubjectFormViewModel> BuildFormAsync(SubjectFormViewModel model)
     {
-        model.Schools = await _subjects.GetSchoolOptionsAsync(model.SchoolId);
+        model.Branches = await _subjects.GetBranchOptionsAsync(model.BranchId);
         return model;
     }
 
     private static SubjectFormViewModel ToForm(Subject subject) => new()
     {
         SubjectId = subject.SubjectId,
-        SchoolId = subject.SchoolId,
+        BranchId = subject.BranchId,
         SubjectName = subject.SubjectName,
         SubjectCode = subject.SubjectCode,
         Description = subject.Description,
@@ -192,6 +194,6 @@ public class SubjectsController : Controller
 
     private static string FriendlySqlError(SqlException ex) =>
         ex.Number is 2601 or 2627
-            ? "This subject already exists for the selected school."
+            ? "This subject already exists for the selected branch."
             : "The subject record could not be saved. " + ex.Message;
 }

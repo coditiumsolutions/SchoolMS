@@ -114,9 +114,11 @@ public sealed class SchoolRepository
         await using var command = new SqlCommand("""
             SELECT CASE WHEN EXISTS (SELECT 1 FROM dbo.Branches WHERE SchoolId = @SchoolId)
                           OR EXISTS (SELECT 1 FROM dbo.AcademicSessions WHERE SchoolId = @SchoolId)
-                          OR EXISTS (SELECT 1 FROM dbo.Classes WHERE SchoolId = @SchoolId)
-                          OR EXISTS (SELECT 1 FROM dbo.Subjects WHERE SchoolId = @SchoolId)
-                          OR EXISTS (SELECT 1 FROM dbo.Students WHERE SchoolId = @SchoolId)
+                          OR EXISTS (
+                                SELECT 1
+                                FROM dbo.Students st
+                                INNER JOIN dbo.Branches br ON br.BranchId = st.BranchId
+                                WHERE br.SchoolId = @SchoolId)
                           OR EXISTS (SELECT 1 FROM dbo.Guardians WHERE SchoolId = @SchoolId)
                           OR EXISTS (SELECT 1 FROM dbo.Users WHERE SchoolId = @SchoolId)
                           OR EXISTS (SELECT 1 FROM dbo.Employees WHERE SchoolId = @SchoolId)

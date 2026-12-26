@@ -1,0 +1,845 @@
+# Version: 1.2 | UpdatedAt: 26/12/2026
+# Database: SchoolMS
+# Engine: SQL Server
+# Source: live schema introspection
+
+Relationship summary
+  Schools 1---* Branches
+  Branches 1---* Classes
+  Branches 1---* Subjects
+  Classes 1---* Sections
+  Classes 1---* Students (optional ClassId)
+  Sections 1---* Students (optional SectionId)
+  Schools 1---* AcademicSessions, Users, Employees, and other school-scoped tables
+  Branches 1---* Classes, Subjects, Students, Users, Employees, Exams, Timetables, Transport, Expenses, Announcements, FeeStructures
+
+All foreign keys
+  AcademicSessions.SchoolId -> Schools.SchoolId  [FK_AcademicSessions_Schools]
+  Admissions.ClassId -> Classes.ClassId  [FK_Admissions_Classes]
+  Admissions.SectionId -> Sections.SectionId  [FK_Admissions_Sections]
+  Admissions.AcademicSessionId -> AcademicSessions.AcademicSessionId  [FK_Admissions_Sessions]
+  Admissions.StudentId -> Students.StudentId  [FK_Admissions_Students]
+  Announcements.BranchId -> Branches.BranchId  [FK_Announcements_Branches]
+  Announcements.SchoolId -> Schools.SchoolId  [FK_Announcements_Schools]
+  Announcements.CreatedBy -> Users.UserId  [FK_Announcements_Users]
+  BookIssues.LibraryBookId -> LibraryBooks.LibraryBookId  [FK_BookIssues_Books]
+  BookIssues.EmployeeId -> Employees.EmployeeId  [FK_BookIssues_Employees]
+  BookIssues.StudentId -> Students.StudentId  [FK_BookIssues_Students]
+  Branches.SchoolId -> Schools.SchoolId  [FK_Branches_Schools]
+  Classes.BranchId -> Branches.BranchId  [FK_Classes_Branches]
+  Departments.SchoolId -> Schools.SchoolId  [FK_Departments_Schools]
+  Designations.SchoolId -> Schools.SchoolId  [FK_Designations_Schools]
+  Employees.BranchId -> Branches.BranchId  [FK_Employees_Branches]
+  Employees.DepartmentId -> Departments.DepartmentId  [FK_Employees_Departments]
+  Employees.DesignationId -> Designations.DesignationId  [FK_Employees_Designations]
+  Employees.SchoolId -> Schools.SchoolId  [FK_Employees_Schools]
+  Employees.UserId -> Users.UserId  [FK_Employees_Users]
+  ExamResults.ExamSubjectId -> ExamSubjects.ExamSubjectId  [FK_ExamResults_ExamSubjects]
+  ExamResults.StudentId -> Students.StudentId  [FK_ExamResults_Students]
+  Exams.BranchId -> Branches.BranchId  [FK_Exams_Branches]
+  Exams.ClassId -> Classes.ClassId  [FK_Exams_Classes]
+  Exams.SchoolId -> Schools.SchoolId  [FK_Exams_Schools]
+  Exams.AcademicSessionId -> AcademicSessions.AcademicSessionId  [FK_Exams_Sessions]
+  ExamSubjects.EmployeeId -> Employees.EmployeeId  [FK_ExamSubjects_Employees]
+  ExamSubjects.ExamId -> Exams.ExamId  [FK_ExamSubjects_Exams]
+  ExamSubjects.SubjectId -> Subjects.SubjectId  [FK_ExamSubjects_Subjects]
+  Expenses.BranchId -> Branches.BranchId  [FK_Expenses_Branches]
+  Expenses.SchoolId -> Schools.SchoolId  [FK_Expenses_Schools]
+  Expenses.CreatedBy -> Users.UserId  [FK_Expenses_Users]
+  FeeCategories.SchoolId -> Schools.SchoolId  [FK_FeeCategories_Schools]
+  FeePayments.ReceivedBy -> Users.UserId  [FK_FeePayments_Users]
+  FeePayments.FeeVoucherId -> FeeVouchers.FeeVoucherId  [FK_FeePayments_Vouchers]
+  FeeStructures.BranchId -> Branches.BranchId  [FK_FeeStructures_Branches]
+  FeeStructures.FeeCategoryId -> FeeCategories.FeeCategoryId  [FK_FeeStructures_Categories]
+  FeeStructures.ClassId -> Classes.ClassId  [FK_FeeStructures_Classes]
+  FeeStructures.SchoolId -> Schools.SchoolId  [FK_FeeStructures_Schools]
+  FeeStructures.AcademicSessionId -> AcademicSessions.AcademicSessionId  [FK_FeeStructures_Sessions]
+  FeeVouchers.StudentId -> Students.StudentId  [FK_FeeVouchers_Students]
+  Guardians.SchoolId -> Schools.SchoolId  [FK_Guardians_Schools]
+  LibraryBooks.SchoolId -> Schools.SchoolId  [FK_LibraryBooks_Schools]
+  Notifications.UserId -> Users.UserId  [FK_Notifications_Users]
+  Sections.ClassId -> Classes.ClassId  [FK_Sections_Classes]
+  StaffAttendance.EmployeeId -> Employees.EmployeeId  [FK_StaffAttendance_Employees]
+  StudentAttendance.StudentId -> Students.StudentId  [FK_StudentAttendance_Students]
+  StudentAttendance.MarkedBy -> Users.UserId  [FK_StudentAttendance_Users]
+  StudentEnrollments.ClassId -> Classes.ClassId  [FK_Enrollments_Classes]
+  StudentEnrollments.SectionId -> Sections.SectionId  [FK_Enrollments_Sections]
+  StudentEnrollments.AcademicSessionId -> AcademicSessions.AcademicSessionId  [FK_Enrollments_Sessions]
+  StudentEnrollments.StudentId -> Students.StudentId  [FK_Enrollments_Students]
+  StudentFees.FeeStructureId -> FeeStructures.FeeStructureId  [FK_StudentFees_FeeStructures]
+  StudentFees.StudentId -> Students.StudentId  [FK_StudentFees_Students]
+  StudentGuardians.GuardianId -> Guardians.GuardianId  [FK_StudentGuardians_Guardians]
+  StudentGuardians.StudentId -> Students.StudentId  [FK_StudentGuardians_Students]
+  Students.BranchId -> Branches.BranchId  [FK_Students_Branches]
+  Students.ClassId -> Classes.ClassId  [FK_Students_Classes]
+  Students.SchoolId -> Schools.SchoolId  [FK_Students_Schools] [REMOVED]
+  Students.SectionId -> Sections.SectionId  [FK_Students_Sections]
+  Subjects.BranchId -> Branches.BranchId  [FK_Subjects_Branches]
+  TimetablePeriods.EmployeeId -> Employees.EmployeeId  [FK_TimetablePeriods_Employees]
+  TimetablePeriods.SubjectId -> Subjects.SubjectId  [FK_TimetablePeriods_Subjects]
+  TimetablePeriods.TimetableId -> Timetables.TimetableId  [FK_TimetablePeriods_Timetables]
+  Timetables.BranchId -> Branches.BranchId  [FK_Timetables_Branches]
+  Timetables.ClassId -> Classes.ClassId  [FK_Timetables_Classes]
+  Timetables.SchoolId -> Schools.SchoolId  [FK_Timetables_Schools]
+  Timetables.SectionId -> Sections.SectionId  [FK_Timetables_Sections]
+  Timetables.AcademicSessionId -> AcademicSessions.AcademicSessionId  [FK_Timetables_Sessions]
+  Transport.BranchId -> Branches.BranchId  [FK_Transport_Branches]
+  Transport.SchoolId -> Schools.SchoolId  [FK_Transport_Schools]
+  UserRoles.RoleId -> Roles.RoleId  [FK_UserRoles_Roles]
+  UserRoles.UserId -> Users.UserId  [FK_UserRoles_Users]
+  Users.BranchId -> Branches.BranchId  [FK_Users_Branches]
+  Users.SchoolId -> Schools.SchoolId  [FK_Users_Schools]
+
+========================================================================
+Table: dbo.AcademicSessions
+Primary Key: AcademicSessionId
+Unique constraints:
+  UQ_AcademicSessions_Name (SchoolId, SessionName)
+Foreign keys:
+  SchoolId -> Schools.SchoolId (FK_AcademicSessions_Schools; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+Referenced by:
+  Admissions.AcademicSessionId (FK_Admissions_Sessions)
+  Exams.AcademicSessionId (FK_Exams_Sessions)
+  FeeStructures.AcademicSessionId (FK_FeeStructures_Sessions)
+  StudentEnrollments.AcademicSessionId (FK_Enrollments_Sessions)
+  Timetables.AcademicSessionId (FK_Timetables_Sessions)
+Columns:
+  AcademicSessionId      int                PK, IDENTITY, NOT NULL
+  SchoolId               int                NOT NULL, FK -> Schools.SchoolId
+  SessionName            nvarchar(50)       NOT NULL
+  StartDate              date               NOT NULL
+  EndDate                date               NOT NULL
+  IsCurrent              bit                NOT NULL, DEFAULT ((0))
+  IsActive               bit                NOT NULL, DEFAULT ((1))
+Indexes:
+  UNIQUE UQ_AcademicSessions_Name (SchoolId, SessionName)
+
+========================================================================
+Table: dbo.Admissions
+Primary Key: AdmissionId
+Unique constraints:
+  UQ_Admissions_Number (AdmissionNumber)
+Foreign keys:
+  ClassId -> Classes.ClassId (FK_Admissions_Classes; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  SectionId -> Sections.SectionId (FK_Admissions_Sections; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  AcademicSessionId -> AcademicSessions.AcademicSessionId (FK_Admissions_Sessions; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  StudentId -> Students.StudentId (FK_Admissions_Students; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+Columns:
+  AdmissionId            int                PK, IDENTITY, NOT NULL
+  StudentId              int                NOT NULL, FK -> Students.StudentId
+  AcademicSessionId      int                NOT NULL, FK -> AcademicSessions.AcademicSessionId
+  ClassId                int                NOT NULL, FK -> Classes.ClassId
+  SectionId              int                NULL, FK -> Sections.SectionId
+  AdmissionNumber        nvarchar(50)       NOT NULL
+  AdmissionDate          date               NOT NULL
+  PreviousSchool         nvarchar(200)      NULL
+  Status                 nvarchar(30)       NOT NULL, DEFAULT ('Admitted')
+Indexes:
+  UNIQUE UQ_Admissions_Number (AdmissionNumber)
+
+========================================================================
+Table: dbo.Announcements
+Primary Key: AnnouncementId
+Foreign keys:
+  BranchId -> Branches.BranchId (FK_Announcements_Branches; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  SchoolId -> Schools.SchoolId (FK_Announcements_Schools; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  CreatedBy -> Users.UserId (FK_Announcements_Users; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+Columns:
+  AnnouncementId         int                PK, IDENTITY, NOT NULL
+  SchoolId               int                NOT NULL, FK -> Schools.SchoolId
+  BranchId               int                NULL, FK -> Branches.BranchId
+  Title                  nvarchar(200)      NOT NULL
+  Message                nvarchar(max)      NOT NULL
+  PublishDate            datetime2(7)       NOT NULL, DEFAULT (sysdatetime())
+  ExpiryDate             datetime2(7)       NULL
+  IsActive               bit                NOT NULL, DEFAULT ((1))
+  CreatedBy              int                NULL, FK -> Users.UserId
+
+========================================================================
+Table: dbo.BookIssues
+Primary Key: BookIssueId
+Foreign keys:
+  LibraryBookId -> LibraryBooks.LibraryBookId (FK_BookIssues_Books; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  EmployeeId -> Employees.EmployeeId (FK_BookIssues_Employees; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  StudentId -> Students.StudentId (FK_BookIssues_Students; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+Columns:
+  BookIssueId            int                PK, IDENTITY, NOT NULL
+  LibraryBookId          int                NOT NULL, FK -> LibraryBooks.LibraryBookId
+  StudentId              int                NULL, FK -> Students.StudentId
+  EmployeeId             int                NULL, FK -> Employees.EmployeeId
+  IssueDate              date               NOT NULL
+  DueDate                date               NOT NULL
+  ReturnDate             date               NULL
+  Status                 nvarchar(30)       NOT NULL, DEFAULT ('Issued')
+  Remarks                nvarchar(300)      NULL
+
+========================================================================
+Table: dbo.Branches
+Primary Key: BranchId
+Unique constraints:
+  UQ_Branches_Code (SchoolId, BranchCode)
+Foreign keys:
+  SchoolId -> Schools.SchoolId (FK_Branches_Schools; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+Referenced by:
+  Announcements.BranchId (FK_Announcements_Branches)
+  Classes.BranchId (FK_Classes_Branches)
+  Employees.BranchId (FK_Employees_Branches)
+  Exams.BranchId (FK_Exams_Branches)
+  Expenses.BranchId (FK_Expenses_Branches)
+  FeeStructures.BranchId (FK_FeeStructures_Branches)
+  Students.BranchId (FK_Students_Branches)
+  Subjects.BranchId (FK_Subjects_Branches)
+  Timetables.BranchId (FK_Timetables_Branches)
+  Transport.BranchId (FK_Transport_Branches)
+  Users.BranchId (FK_Users_Branches)
+Columns:
+  BranchId               int                PK, IDENTITY, NOT NULL
+  SchoolId               int                NOT NULL, FK -> Schools.SchoolId
+  BranchName             nvarchar(150)      NOT NULL
+  BranchCode             nvarchar(50)       NOT NULL
+  Address                nvarchar(500)      NULL
+  Phone                  nvarchar(30)       NULL
+  IsActive               bit                NOT NULL, DEFAULT ((1))
+  CreatedAt              datetime2(7)       NOT NULL, DEFAULT (sysdatetime())
+Indexes:
+  UNIQUE UQ_Branches_Code (SchoolId, BranchCode)
+
+========================================================================
+Table: dbo.Classes
+Primary Key: ClassId
+Foreign keys:
+  BranchId -> Branches.BranchId (FK_Classes_Branches; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+Referenced by:
+  Admissions.ClassId (FK_Admissions_Classes)
+  Exams.ClassId (FK_Exams_Classes)
+  FeeStructures.ClassId (FK_FeeStructures_Classes)
+  Sections.ClassId (FK_Sections_Classes)
+  StudentEnrollments.ClassId (FK_Enrollments_Classes)
+  Students.ClassId (FK_Students_Classes)
+  Timetables.ClassId (FK_Timetables_Classes)
+Columns:
+  ClassId                int                PK, IDENTITY, NOT NULL
+  ClassName              nvarchar(100)      NOT NULL
+  ClassCode              nvarchar(30)       NULL
+  DisplayOrder           int                NULL
+  IsActive               bit                NOT NULL, DEFAULT ((1))
+  BranchId               int                NOT NULL, FK -> Branches.BranchId
+Indexes:
+  IX_Classes_BranchId (BranchId)
+
+========================================================================
+Table: dbo.Departments
+Primary Key: DepartmentId
+Foreign keys:
+  SchoolId -> Schools.SchoolId (FK_Departments_Schools; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+Referenced by:
+  Employees.DepartmentId (FK_Employees_Departments)
+Columns:
+  DepartmentId           int                PK, IDENTITY, NOT NULL
+  SchoolId               int                NOT NULL, FK -> Schools.SchoolId
+  DepartmentName         nvarchar(150)      NOT NULL
+  Description            nvarchar(300)      NULL
+  IsActive               bit                NOT NULL, DEFAULT ((1))
+
+========================================================================
+Table: dbo.Designations
+Primary Key: DesignationId
+Foreign keys:
+  SchoolId -> Schools.SchoolId (FK_Designations_Schools; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+Referenced by:
+  Employees.DesignationId (FK_Employees_Designations)
+Columns:
+  DesignationId          int                PK, IDENTITY, NOT NULL
+  SchoolId               int                NOT NULL, FK -> Schools.SchoolId
+  DesignationName        nvarchar(150)      NOT NULL
+  Description            nvarchar(300)      NULL
+  IsActive               bit                NOT NULL, DEFAULT ((1))
+
+========================================================================
+Table: dbo.Employees
+Primary Key: EmployeeId
+Unique constraints:
+  UQ_Employees_Code (SchoolId, EmployeeCode)
+Foreign keys:
+  BranchId -> Branches.BranchId (FK_Employees_Branches; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  DepartmentId -> Departments.DepartmentId (FK_Employees_Departments; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  DesignationId -> Designations.DesignationId (FK_Employees_Designations; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  SchoolId -> Schools.SchoolId (FK_Employees_Schools; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  UserId -> Users.UserId (FK_Employees_Users; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+Referenced by:
+  BookIssues.EmployeeId (FK_BookIssues_Employees)
+  ExamSubjects.EmployeeId (FK_ExamSubjects_Employees)
+  StaffAttendance.EmployeeId (FK_StaffAttendance_Employees)
+  TimetablePeriods.EmployeeId (FK_TimetablePeriods_Employees)
+Columns:
+  EmployeeId             int                PK, IDENTITY, NOT NULL
+  SchoolId               int                NOT NULL, FK -> Schools.SchoolId
+  BranchId               int                NOT NULL, FK -> Branches.BranchId
+  UserId                 int                NULL, FK -> Users.UserId
+  DepartmentId           int                NULL, FK -> Departments.DepartmentId
+  DesignationId          int                NULL, FK -> Designations.DesignationId
+  EmployeeCode           nvarchar(50)       NOT NULL
+  FullName               nvarchar(150)      NOT NULL
+  Gender                 nvarchar(20)       NULL
+  DateOfBirth            date               NULL
+  JoiningDate            date               NULL
+  Phone                  nvarchar(30)       NULL
+  Email                  nvarchar(150)      NULL
+  Address                nvarchar(500)      NULL
+  Salary                 decimal(18,2)      NOT NULL, DEFAULT ((0))
+  IsActive               bit                NOT NULL, DEFAULT ((1))
+Indexes:
+  UNIQUE UQ_Employees_Code (SchoolId, EmployeeCode)
+
+========================================================================
+Table: dbo.ExamResults
+Primary Key: ExamResultId
+Unique constraints:
+  UQ_ExamResults (ExamSubjectId, StudentId)
+Foreign keys:
+  ExamSubjectId -> ExamSubjects.ExamSubjectId (FK_ExamResults_ExamSubjects; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  StudentId -> Students.StudentId (FK_ExamResults_Students; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+Columns:
+  ExamResultId           int                PK, IDENTITY, NOT NULL
+  ExamSubjectId          int                NOT NULL, FK -> ExamSubjects.ExamSubjectId
+  StudentId              int                NOT NULL, FK -> Students.StudentId
+  ObtainedMarks          decimal(8,2)       NOT NULL
+  Grade                  nvarchar(10)       NULL
+  Remarks                nvarchar(300)      NULL
+Indexes:
+  UNIQUE UQ_ExamResults (ExamSubjectId, StudentId)
+
+========================================================================
+Table: dbo.Exams
+Primary Key: ExamId
+Foreign keys:
+  BranchId -> Branches.BranchId (FK_Exams_Branches; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  ClassId -> Classes.ClassId (FK_Exams_Classes; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  SchoolId -> Schools.SchoolId (FK_Exams_Schools; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  AcademicSessionId -> AcademicSessions.AcademicSessionId (FK_Exams_Sessions; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+Referenced by:
+  ExamSubjects.ExamId (FK_ExamSubjects_Exams)
+Columns:
+  ExamId                 int                PK, IDENTITY, NOT NULL
+  SchoolId               int                NOT NULL, FK -> Schools.SchoolId
+  BranchId               int                NOT NULL, FK -> Branches.BranchId
+  AcademicSessionId      int                NOT NULL, FK -> AcademicSessions.AcademicSessionId
+  ClassId                int                NOT NULL, FK -> Classes.ClassId
+  ExamName               nvarchar(150)      NOT NULL
+  ExamType               nvarchar(50)       NULL
+  StartDate              date               NULL
+  EndDate                date               NULL
+  IsActive               bit                NOT NULL, DEFAULT ((1))
+
+========================================================================
+Table: dbo.ExamSubjects
+Primary Key: ExamSubjectId
+Unique constraints:
+  UQ_ExamSubjects (ExamId, SubjectId)
+Foreign keys:
+  EmployeeId -> Employees.EmployeeId (FK_ExamSubjects_Employees; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  ExamId -> Exams.ExamId (FK_ExamSubjects_Exams; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  SubjectId -> Subjects.SubjectId (FK_ExamSubjects_Subjects; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+Referenced by:
+  ExamResults.ExamSubjectId (FK_ExamResults_ExamSubjects)
+Columns:
+  ExamSubjectId          int                PK, IDENTITY, NOT NULL
+  ExamId                 int                NOT NULL, FK -> Exams.ExamId
+  SubjectId              int                NOT NULL, FK -> Subjects.SubjectId
+  EmployeeId             int                NULL, FK -> Employees.EmployeeId
+  ExamDate               date               NULL
+  StartTime              time(7)            NULL
+  TotalMarks             decimal(8,2)       NOT NULL
+  PassingMarks           decimal(8,2)       NOT NULL
+Indexes:
+  UNIQUE UQ_ExamSubjects (ExamId, SubjectId)
+
+========================================================================
+Table: dbo.Expenses
+Primary Key: ExpenseId
+Foreign keys:
+  BranchId -> Branches.BranchId (FK_Expenses_Branches; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  SchoolId -> Schools.SchoolId (FK_Expenses_Schools; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  CreatedBy -> Users.UserId (FK_Expenses_Users; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+Columns:
+  ExpenseId              int                PK, IDENTITY, NOT NULL
+  SchoolId               int                NOT NULL, FK -> Schools.SchoolId
+  BranchId               int                NOT NULL, FK -> Branches.BranchId
+  ExpenseTitle           nvarchar(200)      NOT NULL
+  ExpenseCategory        nvarchar(100)      NULL
+  ExpenseDate            date               NOT NULL
+  Amount                 decimal(18,2)      NOT NULL
+  PaymentMethod          nvarchar(50)       NULL
+  Description            nvarchar(500)      NULL
+  CreatedBy              int                NULL, FK -> Users.UserId
+  CreatedAt              datetime2(7)       NOT NULL, DEFAULT (sysdatetime())
+
+========================================================================
+Table: dbo.FeeCategories
+Primary Key: FeeCategoryId
+Foreign keys:
+  SchoolId -> Schools.SchoolId (FK_FeeCategories_Schools; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+Referenced by:
+  FeeStructures.FeeCategoryId (FK_FeeStructures_Categories)
+Columns:
+  FeeCategoryId          int                PK, IDENTITY, NOT NULL
+  SchoolId               int                NOT NULL, FK -> Schools.SchoolId
+  CategoryName           nvarchar(100)      NOT NULL
+  Description            nvarchar(300)      NULL
+  IsActive               bit                NOT NULL, DEFAULT ((1))
+
+========================================================================
+Table: dbo.FeePayments
+Primary Key: FeePaymentId
+Foreign keys:
+  ReceivedBy -> Users.UserId (FK_FeePayments_Users; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  FeeVoucherId -> FeeVouchers.FeeVoucherId (FK_FeePayments_Vouchers; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+Columns:
+  FeePaymentId           int                PK, IDENTITY, NOT NULL
+  FeeVoucherId           int                NOT NULL, FK -> FeeVouchers.FeeVoucherId
+  PaymentDate            datetime2(7)       NOT NULL, DEFAULT (sysdatetime())
+  Amount                 decimal(18,2)      NOT NULL
+  PaymentMethod          nvarchar(50)       NOT NULL
+  TransactionReference   nvarchar(100)      NULL
+  ReceivedBy             int                NULL, FK -> Users.UserId
+  Remarks                nvarchar(300)      NULL
+
+========================================================================
+Table: dbo.FeeStructures
+Primary Key: FeeStructureId
+Foreign keys:
+  BranchId -> Branches.BranchId (FK_FeeStructures_Branches; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  FeeCategoryId -> FeeCategories.FeeCategoryId (FK_FeeStructures_Categories; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  ClassId -> Classes.ClassId (FK_FeeStructures_Classes; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  SchoolId -> Schools.SchoolId (FK_FeeStructures_Schools; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  AcademicSessionId -> AcademicSessions.AcademicSessionId (FK_FeeStructures_Sessions; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+Referenced by:
+  StudentFees.FeeStructureId (FK_StudentFees_FeeStructures)
+Columns:
+  FeeStructureId         int                PK, IDENTITY, NOT NULL
+  SchoolId               int                NOT NULL, FK -> Schools.SchoolId
+  BranchId               int                NULL, FK -> Branches.BranchId
+  AcademicSessionId      int                NOT NULL, FK -> AcademicSessions.AcademicSessionId
+  ClassId                int                NOT NULL, FK -> Classes.ClassId
+  FeeCategoryId          int                NOT NULL, FK -> FeeCategories.FeeCategoryId
+  Amount                 decimal(18,2)      NOT NULL
+  Frequency              nvarchar(30)       NOT NULL, DEFAULT ('Monthly')
+  IsActive               bit                NOT NULL, DEFAULT ((1))
+
+========================================================================
+Table: dbo.FeeVouchers
+Primary Key: FeeVoucherId
+Unique constraints:
+  UQ__FeeVouch__56C64C17E1D9AD7F (VoucherNumber)
+Foreign keys:
+  StudentId -> Students.StudentId (FK_FeeVouchers_Students; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+Referenced by:
+  FeePayments.FeeVoucherId (FK_FeePayments_Vouchers)
+Columns:
+  FeeVoucherId           int                PK, IDENTITY, NOT NULL
+  StudentId              int                NOT NULL, FK -> Students.StudentId
+  VoucherNumber          nvarchar(50)       NOT NULL
+  BillingMonth           int                NOT NULL
+  BillingYear            int                NOT NULL
+  IssueDate              date               NOT NULL
+  DueDate                date               NOT NULL
+  TotalAmount            decimal(18,2)      NOT NULL
+  Discount               decimal(18,2)      NOT NULL, DEFAULT ((0))
+  PaidAmount             decimal(18,2)      NOT NULL, DEFAULT ((0))
+  Status                 nvarchar(30)       NOT NULL, DEFAULT ('Unpaid')
+  Remarks                nvarchar(300)      NULL
+Indexes:
+  UNIQUE UQ__FeeVouch__56C64C17E1D9AD7F (VoucherNumber)
+
+========================================================================
+Table: dbo.Guardians
+Primary Key: GuardianId
+Foreign keys:
+  SchoolId -> Schools.SchoolId (FK_Guardians_Schools; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+Referenced by:
+  StudentGuardians.GuardianId (FK_StudentGuardians_Guardians)
+Columns:
+  GuardianId             int                PK, IDENTITY, NOT NULL
+  SchoolId               int                NOT NULL, FK -> Schools.SchoolId
+  FullName               nvarchar(150)      NOT NULL
+  Relationship           nvarchar(50)       NULL
+  Phone                  nvarchar(30)       NOT NULL
+  Email                  nvarchar(150)      NULL
+  Occupation             nvarchar(150)      NULL
+  Address                nvarchar(500)      NULL
+
+========================================================================
+Table: dbo.LibraryBooks
+Primary Key: LibraryBookId
+Foreign keys:
+  SchoolId -> Schools.SchoolId (FK_LibraryBooks_Schools; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+Referenced by:
+  BookIssues.LibraryBookId (FK_BookIssues_Books)
+Columns:
+  LibraryBookId          int                PK, IDENTITY, NOT NULL
+  SchoolId               int                NOT NULL, FK -> Schools.SchoolId
+  ISBN                   nvarchar(30)       NULL
+  BookTitle              nvarchar(250)      NOT NULL
+  Author                 nvarchar(150)      NULL
+  Publisher              nvarchar(150)      NULL
+  Category               nvarchar(100)      NULL
+  TotalCopies            int                NOT NULL, DEFAULT ((1))
+  AvailableCopies        int                NOT NULL, DEFAULT ((1))
+  Price                  decimal(18,2)      NULL
+  IsActive               bit                NOT NULL, DEFAULT ((1))
+
+========================================================================
+Table: dbo.Notifications
+Primary Key: NotificationId
+Foreign keys:
+  UserId -> Users.UserId (FK_Notifications_Users; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+Columns:
+  NotificationId         int                PK, IDENTITY, NOT NULL
+  UserId                 int                NOT NULL, FK -> Users.UserId
+  Title                  nvarchar(200)      NOT NULL
+  Message                nvarchar(max)      NOT NULL
+  NotificationType       nvarchar(50)       NULL
+  IsRead                 bit                NOT NULL, DEFAULT ((0))
+  CreatedAt              datetime2(7)       NOT NULL, DEFAULT (sysdatetime())
+
+========================================================================
+Table: dbo.Roles
+Primary Key: RoleId
+Unique constraints:
+  UQ__Roles__8A2B61608B596BED (RoleName)
+Referenced by:
+  UserRoles.RoleId (FK_UserRoles_Roles)
+Columns:
+  RoleId                 int                PK, IDENTITY, NOT NULL
+  RoleName               nvarchar(100)      NOT NULL
+  Description            nvarchar(300)      NULL
+Indexes:
+  UNIQUE UQ__Roles__8A2B61608B596BED (RoleName)
+
+========================================================================
+Table: dbo.Schools
+Primary Key: SchoolId
+Unique constraints:
+  UQ__Schools__38CCE1FA85B0B530 (SchoolCode)
+Referenced by:
+  AcademicSessions.SchoolId (FK_AcademicSessions_Schools)
+  Announcements.SchoolId (FK_Announcements_Schools)
+  Branches.SchoolId (FK_Branches_Schools)
+  Departments.SchoolId (FK_Departments_Schools)
+  Designations.SchoolId (FK_Designations_Schools)
+  Employees.SchoolId (FK_Employees_Schools)
+  Exams.SchoolId (FK_Exams_Schools)
+  Expenses.SchoolId (FK_Expenses_Schools)
+  FeeCategories.SchoolId (FK_FeeCategories_Schools)
+  FeeStructures.SchoolId (FK_FeeStructures_Schools)
+  Guardians.SchoolId (FK_Guardians_Schools)
+  LibraryBooks.SchoolId (FK_LibraryBooks_Schools)
+  Students.SchoolId (FK_Students_Schools) [REMOVED]
+  Timetables.SchoolId (FK_Timetables_Schools)
+  Transport.SchoolId (FK_Transport_Schools)
+  Users.SchoolId (FK_Users_Schools)
+Columns:
+  SchoolId               int                PK, IDENTITY, NOT NULL
+  SchoolName             nvarchar(200)      NOT NULL
+  SchoolCode             nvarchar(50)       NOT NULL
+  Address                nvarchar(500)      NULL
+  Phone                  nvarchar(30)       NULL
+  Email                  nvarchar(150)      NULL
+  Website                nvarchar(200)      NULL
+  IsActive               bit                NOT NULL, DEFAULT ((1))
+  CreatedAt              datetime2(7)       NOT NULL, DEFAULT (sysdatetime())
+Indexes:
+  UNIQUE UQ__Schools__38CCE1FA85B0B530 (SchoolCode)
+
+========================================================================
+Table: dbo.Sections
+Primary Key: SectionId
+Unique constraints:
+  UQ_Sections_ClassName (ClassId, SectionName)
+Foreign keys:
+  ClassId -> Classes.ClassId (FK_Sections_Classes; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+Referenced by:
+  Admissions.SectionId (FK_Admissions_Sections)
+  StudentEnrollments.SectionId (FK_Enrollments_Sections)
+  Students.SectionId (FK_Students_Sections)
+  Timetables.SectionId (FK_Timetables_Sections)
+Columns:
+  SectionId              int                PK, IDENTITY, NOT NULL
+  ClassId                int                NOT NULL, FK -> Classes.ClassId
+  SectionName            nvarchar(50)       NOT NULL
+  Capacity               int                NULL
+  IsActive               bit                NOT NULL, DEFAULT ((1))
+Indexes:
+  UNIQUE UQ_Sections_ClassName (ClassId, SectionName)
+
+========================================================================
+Table: dbo.StaffAttendance
+Primary Key: StaffAttendanceId
+Unique constraints:
+  UQ_StaffAttendance (EmployeeId, AttendanceDate)
+Foreign keys:
+  EmployeeId -> Employees.EmployeeId (FK_StaffAttendance_Employees; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+Columns:
+  StaffAttendanceId      int                PK, IDENTITY, NOT NULL
+  EmployeeId             int                NOT NULL, FK -> Employees.EmployeeId
+  AttendanceDate         date               NOT NULL
+  CheckInTime            time(7)            NULL
+  CheckOutTime           time(7)            NULL
+  Status                 nvarchar(20)       NOT NULL
+  Remarks                nvarchar(300)      NULL
+Indexes:
+  UNIQUE UQ_StaffAttendance (EmployeeId, AttendanceDate)
+
+========================================================================
+Table: dbo.StudentAttendance
+Primary Key: StudentAttendanceId
+Unique constraints:
+  UQ_StudentAttendance (StudentId, AttendanceDate)
+Foreign keys:
+  StudentId -> Students.StudentId (FK_StudentAttendance_Students; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  MarkedBy -> Users.UserId (FK_StudentAttendance_Users; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+Columns:
+  StudentAttendanceId    int                PK, IDENTITY, NOT NULL
+  StudentId              int                NOT NULL, FK -> Students.StudentId
+  AttendanceDate         date               NOT NULL
+  Status                 nvarchar(20)       NOT NULL
+  Remarks                nvarchar(300)      NULL
+  MarkedBy               int                NULL, FK -> Users.UserId
+  CreatedAt              datetime2(7)       NOT NULL, DEFAULT (sysdatetime())
+Indexes:
+  UNIQUE UQ_StudentAttendance (StudentId, AttendanceDate)
+
+========================================================================
+Table: dbo.StudentEnrollments
+Primary Key: EnrollmentId
+Unique constraints:
+  UQ_StudentEnrollments (StudentId, AcademicSessionId)
+Foreign keys:
+  ClassId -> Classes.ClassId (FK_Enrollments_Classes; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  SectionId -> Sections.SectionId (FK_Enrollments_Sections; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  AcademicSessionId -> AcademicSessions.AcademicSessionId (FK_Enrollments_Sessions; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  StudentId -> Students.StudentId (FK_Enrollments_Students; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+Columns:
+  EnrollmentId           int                PK, IDENTITY, NOT NULL
+  StudentId              int                NOT NULL, FK -> Students.StudentId
+  AcademicSessionId      int                NOT NULL, FK -> AcademicSessions.AcademicSessionId
+  ClassId                int                NOT NULL, FK -> Classes.ClassId
+  SectionId              int                NOT NULL, FK -> Sections.SectionId
+  EnrollmentDate         date               NOT NULL
+  Status                 nvarchar(30)       NOT NULL, DEFAULT ('Active')
+Indexes:
+  UNIQUE UQ_StudentEnrollments (StudentId, AcademicSessionId)
+
+========================================================================
+Table: dbo.StudentFees
+Primary Key: StudentFeeId
+Foreign keys:
+  FeeStructureId -> FeeStructures.FeeStructureId (FK_StudentFees_FeeStructures; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  StudentId -> Students.StudentId (FK_StudentFees_Students; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+Columns:
+  StudentFeeId           int                PK, IDENTITY, NOT NULL
+  StudentId              int                NOT NULL, FK -> Students.StudentId
+  FeeStructureId         int                NOT NULL, FK -> FeeStructures.FeeStructureId
+  Amount                 decimal(18,2)      NOT NULL
+  StartDate              date               NOT NULL
+  EndDate                date               NULL
+  Discount               decimal(18,2)      NOT NULL, DEFAULT ((0))
+  IsActive               bit                NOT NULL, DEFAULT ((1))
+
+========================================================================
+Table: dbo.StudentGuardians
+Primary Key: StudentGuardianId
+Unique constraints:
+  UQ_StudentGuardians (StudentId, GuardianId)
+Foreign keys:
+  GuardianId -> Guardians.GuardianId (FK_StudentGuardians_Guardians; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  StudentId -> Students.StudentId (FK_StudentGuardians_Students; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+Columns:
+  StudentGuardianId      int                PK, IDENTITY, NOT NULL
+  StudentId              int                NOT NULL, FK -> Students.StudentId
+  GuardianId             int                NOT NULL, FK -> Guardians.GuardianId
+  IsPrimary              bit                NOT NULL, DEFAULT ((0))
+Indexes:
+  UNIQUE UQ_StudentGuardians (StudentId, GuardianId)
+
+========================================================================
+Table: dbo.Students
+Primary Key: StudentId
+Unique constraints:
+  UQ_Students_Code (SchoolId, StudentCode) [REMOVED]
+Foreign keys:
+  BranchId -> Branches.BranchId (FK_Students_Branches; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  ClassId -> Classes.ClassId (FK_Students_Classes; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  SchoolId -> Schools.SchoolId (FK_Students_Schools; ON DELETE NO_ACTION; ON UPDATE NO_ACTION) [REMOVED]
+  SectionId -> Sections.SectionId (FK_Students_Sections; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+Referenced by:
+  Admissions.StudentId (FK_Admissions_Students)
+  BookIssues.StudentId (FK_BookIssues_Students)
+  ExamResults.StudentId (FK_ExamResults_Students)
+  FeeVouchers.StudentId (FK_FeeVouchers_Students)
+  StudentAttendance.StudentId (FK_StudentAttendance_Students)
+  StudentEnrollments.StudentId (FK_Enrollments_Students)
+  StudentFees.StudentId (FK_StudentFees_Students)
+  StudentGuardians.StudentId (FK_StudentGuardians_Students)
+Columns:
+  StudentId              int                PK, IDENTITY, NOT NULL
+  SchoolId               int                NOT NULL, FK -> Schools.SchoolId [REMOVED]
+  BranchId               int                NOT NULL, FK -> Branches.BranchId
+  StudentCode            nvarchar(50)       NOT NULL
+  FullName               nvarchar(150)      NOT NULL
+  Gender                 nvarchar(20)       NULL
+  DateOfBirth            date               NULL
+  BloodGroup             nvarchar(10)       NULL
+  AdmissionDate          date               NULL
+  Phone                  nvarchar(30)       NULL
+  Email                  nvarchar(150)      NULL
+  Address                nvarchar(500)      NULL
+  PhotoPath              nvarchar(500)      NULL
+  IsActive               bit                NOT NULL, DEFAULT ((1))
+  CreatedAt              datetime2(7)       NOT NULL, DEFAULT (sysdatetime())
+  ClassId                int                NULL, FK -> Classes.ClassId
+  SectionId              int                NULL, FK -> Sections.SectionId
+Indexes:
+  UNIQUE UQ_Students_Code (SchoolId, StudentCode) [REMOVED]
+  IX_Students_ClassId (ClassId)
+  IX_Students_SectionId (SectionId)
+
+========================================================================
+Table: dbo.Subjects
+Primary Key: SubjectId
+Foreign keys:
+  BranchId -> Branches.BranchId (FK_Subjects_Branches; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+Referenced by:
+  ExamSubjects.SubjectId (FK_ExamSubjects_Subjects)
+  TimetablePeriods.SubjectId (FK_TimetablePeriods_Subjects)
+Columns:
+  SubjectId              int                PK, IDENTITY, NOT NULL
+  SubjectName            nvarchar(150)      NOT NULL
+  SubjectCode            nvarchar(30)       NULL
+  Description            nvarchar(300)      NULL
+  IsActive               bit                NOT NULL, DEFAULT ((1))
+  BranchId               int                NOT NULL, FK -> Branches.BranchId
+Indexes:
+  IX_Subjects_BranchId (BranchId)
+
+========================================================================
+Table: dbo.sysdiagrams
+Primary Key: diagram_id
+Unique constraints:
+  UK_principal_name (principal_id, name)
+Columns:
+  name                   nvarchar(128)      NOT NULL
+  principal_id           int                NOT NULL
+  diagram_id             int                PK, IDENTITY, NOT NULL
+  version                int                NULL
+  definition             varbinary(max)     NULL
+Indexes:
+  UNIQUE UK_principal_name (principal_id, name)
+
+========================================================================
+Table: dbo.TimetablePeriods
+Primary Key: TimetablePeriodId
+Unique constraints:
+  UQ_TimetablePeriods (TimetableId, DayOfWeek, PeriodNumber)
+Foreign keys:
+  EmployeeId -> Employees.EmployeeId (FK_TimetablePeriods_Employees; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  SubjectId -> Subjects.SubjectId (FK_TimetablePeriods_Subjects; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  TimetableId -> Timetables.TimetableId (FK_TimetablePeriods_Timetables; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+Columns:
+  TimetablePeriodId      int                PK, IDENTITY, NOT NULL
+  TimetableId            int                NOT NULL, FK -> Timetables.TimetableId
+  SubjectId              int                NOT NULL, FK -> Subjects.SubjectId
+  EmployeeId             int                NOT NULL, FK -> Employees.EmployeeId
+  DayOfWeek              tinyint            NOT NULL
+  PeriodNumber           int                NOT NULL
+  StartTime              time(7)            NOT NULL
+  EndTime                time(7)            NOT NULL
+  RoomNumber             nvarchar(30)       NULL
+Indexes:
+  UNIQUE UQ_TimetablePeriods (TimetableId, DayOfWeek, PeriodNumber)
+
+========================================================================
+Table: dbo.Timetables
+Primary Key: TimetableId
+Foreign keys:
+  BranchId -> Branches.BranchId (FK_Timetables_Branches; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  ClassId -> Classes.ClassId (FK_Timetables_Classes; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  SchoolId -> Schools.SchoolId (FK_Timetables_Schools; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  SectionId -> Sections.SectionId (FK_Timetables_Sections; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  AcademicSessionId -> AcademicSessions.AcademicSessionId (FK_Timetables_Sessions; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+Referenced by:
+  TimetablePeriods.TimetableId (FK_TimetablePeriods_Timetables)
+Columns:
+  TimetableId            int                PK, IDENTITY, NOT NULL
+  SchoolId               int                NOT NULL, FK -> Schools.SchoolId
+  BranchId               int                NOT NULL, FK -> Branches.BranchId
+  AcademicSessionId      int                NOT NULL, FK -> AcademicSessions.AcademicSessionId
+  ClassId                int                NOT NULL, FK -> Classes.ClassId
+  SectionId              int                NOT NULL, FK -> Sections.SectionId
+  TimetableName          nvarchar(150)      NOT NULL
+  IsActive               bit                NOT NULL, DEFAULT ((1))
+
+========================================================================
+Table: dbo.Transport
+Primary Key: TransportId
+Foreign keys:
+  BranchId -> Branches.BranchId (FK_Transport_Branches; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  SchoolId -> Schools.SchoolId (FK_Transport_Schools; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+Columns:
+  TransportId            int                PK, IDENTITY, NOT NULL
+  SchoolId               int                NOT NULL, FK -> Schools.SchoolId
+  BranchId               int                NOT NULL, FK -> Branches.BranchId
+  RouteName              nvarchar(150)      NOT NULL
+  VehicleNumber          nvarchar(50)       NOT NULL
+  VehicleType            nvarchar(50)       NULL
+  DriverName             nvarchar(150)      NULL
+  DriverPhone            nvarchar(30)       NULL
+  Capacity               int                NULL
+  MonthlyFee             decimal(18,2)      NOT NULL, DEFAULT ((0))
+  IsActive               bit                NOT NULL, DEFAULT ((1))
+
+========================================================================
+Table: dbo.UserRoles
+Primary Key: UserRoleId
+Unique constraints:
+  UQ_UserRoles (UserId, RoleId)
+Foreign keys:
+  RoleId -> Roles.RoleId (FK_UserRoles_Roles; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  UserId -> Users.UserId (FK_UserRoles_Users; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+Columns:
+  UserRoleId             int                PK, IDENTITY, NOT NULL
+  UserId                 int                NOT NULL, FK -> Users.UserId
+  RoleId                 int                NOT NULL, FK -> Roles.RoleId
+Indexes:
+  UNIQUE UQ_UserRoles (UserId, RoleId)
+
+========================================================================
+Table: dbo.Users
+Primary Key: UserId
+Unique constraints:
+  UQ_Users_Username (SchoolId, Username)
+Foreign keys:
+  BranchId -> Branches.BranchId (FK_Users_Branches; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  SchoolId -> Schools.SchoolId (FK_Users_Schools; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+Referenced by:
+  Announcements.CreatedBy (FK_Announcements_Users)
+  Employees.UserId (FK_Employees_Users)
+  Expenses.CreatedBy (FK_Expenses_Users)
+  FeePayments.ReceivedBy (FK_FeePayments_Users)
+  Notifications.UserId (FK_Notifications_Users)
+  StudentAttendance.MarkedBy (FK_StudentAttendance_Users)
+  UserRoles.UserId (FK_UserRoles_Users)
+Columns:
+  UserId                 int                PK, IDENTITY, NOT NULL
+  SchoolId               int                NOT NULL, FK -> Schools.SchoolId
+  BranchId               int                NULL, FK -> Branches.BranchId
+  FullName               nvarchar(150)      NOT NULL
+  Username               nvarchar(100)      NOT NULL
+  PasswordHash           nvarchar(500)      NOT NULL
+  Email                  nvarchar(150)      NULL
+  Phone                  nvarchar(30)       NULL
+  IsActive               bit                NOT NULL, DEFAULT ((1))
+  CreatedAt              datetime2(7)       NOT NULL, DEFAULT (sysdatetime())
+Indexes:
+  UNIQUE UQ_Users_Username (SchoolId, Username)
+

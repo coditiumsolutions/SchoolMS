@@ -1,25 +1,35 @@
 <script>
     (function () {
-        const school = document.getElementById("SchoolId");
         const branch = document.getElementById("BranchId");
-        if (!school || !branch) return;
+        const schoolClass = document.getElementById("ClassId");
+        const section = document.getElementById("SectionId");
+        if (!branch || !schoolClass || !section) return;
 
-        function filterBranches() {
-            const schoolId = school.value;
-            Array.from(branch.options).forEach(function (option) {
+        function filterOptions(select, attribute, parentValue) {
+            Array.from(select.options).forEach(function (option) {
                 if (!option.value) {
                     option.hidden = false;
                     return;
                 }
-                const matches = !schoolId || option.getAttribute("data-school") === schoolId;
+                const matches = !parentValue || option.getAttribute(attribute) === parentValue;
                 option.hidden = !matches;
                 if (!matches && option.selected) {
-                    branch.value = "";
+                    select.value = "";
                 }
             });
         }
 
-        school.addEventListener("change", filterBranches);
-        filterBranches();
+        function filterClasses() {
+            filterOptions(schoolClass, "data-branch", branch.value);
+            filterSections();
+        }
+
+        function filterSections() {
+            filterOptions(section, "data-class", schoolClass.value);
+        }
+
+        branch.addEventListener("change", filterClasses);
+        schoolClass.addEventListener("change", filterSections);
+        filterClasses();
     })();
 </script>

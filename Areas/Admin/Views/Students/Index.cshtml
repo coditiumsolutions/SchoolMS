@@ -37,7 +37,7 @@
 
 <div class="table-card">
     <form class="toolbar" method="get" action="/Admin/Students">
-        <input class="form-control" name="q" value="@Model.Query" placeholder="Search code, name, guardian, class or phone" />
+        <input class="form-control" name="q" value="@Model.Query" placeholder="Search code, name, guardian, class, branch or school" />
         <select class="form-select" name="schoolId">
             <option value="">All Schools</option>
             @foreach (var school in Model.Schools)
@@ -49,6 +49,34 @@
                 else
                 {
                     <option value="@school.Value">@school.Text</option>
+                }
+            }
+        </select>
+        <select class="form-select" name="branchId">
+            <option value="">All Branches</option>
+            @foreach (var branch in Model.Branches)
+            {
+                if (Model.BranchId?.ToString() == branch.Value)
+                {
+                    <option value="@branch.Value" selected>@branch.Text</option>
+                }
+                else
+                {
+                    <option value="@branch.Value">@branch.Text</option>
+                }
+            }
+        </select>
+        <select class="form-select" name="classId">
+            <option value="">All Classes</option>
+            @foreach (var schoolClass in Model.Classes)
+            {
+                if (Model.ClassId?.ToString() == schoolClass.Value)
+                {
+                    <option value="@schoolClass.Value" selected>@schoolClass.Text</option>
+                }
+                else
+                {
+                    <option value="@schoolClass.Value">@schoolClass.Text</option>
                 }
             }
         </select>
@@ -81,6 +109,8 @@
                 <tr>
                     <th>Code</th>
                     <th>Student</th>
+                    <th>Branch</th>
+                    <th>School</th>
                     <th>Class</th>
                     <th>Section</th>
                     <th>Guardian</th>
@@ -94,7 +124,7 @@
             @if (Model.Students.Count == 0)
             {
                 <tr>
-                    <td colspan="9" class="text-center muted py-4">No students found. Add a student to get started.</td>
+                    <td colspan="11" class="text-center muted py-4">No students found. Add a student to get started.</td>
                 </tr>
             }
             else
@@ -110,6 +140,8 @@
                                 <div class="muted small">@student.Email</div>
                             }
                         </td>
+                        <td>@student.BranchName</td>
+                        <td>@student.SchoolName</td>
                         <td>@(student.ClassName ?? "-")</td>
                         <td>@(student.SectionName ?? "-")</td>
                         <td>@(student.GuardianName ?? "-")</td>

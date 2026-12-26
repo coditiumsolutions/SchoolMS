@@ -4,11 +4,11 @@
 
 <div class="row g-3">
     <div class="col-md-6">
-        <label asp-for="SchoolId" class="form-label"></label>
-        <select asp-for="SchoolId" asp-items="Model.Schools" class="form-select">
-            <option value="">Select School</option>
+        <label asp-for="BranchId" class="form-label"></label>
+        <select asp-for="BranchId" asp-items="Model.Branches" class="form-select">
+            <option value="">Select Branch</option>
         </select>
-        <span asp-validation-for="SchoolId" class="text-danger"></span>
+        <span asp-validation-for="BranchId" class="text-danger"></span>
     </div>
     <div class="col-md-6">
         <label asp-for="SubjectName" class="form-label"></label>

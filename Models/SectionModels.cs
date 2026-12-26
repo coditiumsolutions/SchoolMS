@@ -12,6 +12,8 @@ public class ClassSection
     public bool IsActive { get; set; } = true;
     public string ClassName { get; set; } = string.Empty;
     public string? ClassCode { get; set; }
+    public int BranchId { get; set; }
+    public string BranchName { get; set; } = string.Empty;
     public int SchoolId { get; set; }
     public string SchoolName { get; set; } = string.Empty;
 

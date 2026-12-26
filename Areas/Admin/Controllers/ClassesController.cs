@@ -15,7 +15,7 @@ public class ClassesController : Controller
         _classes = classes;
     }
 
-    public async Task<IActionResult> Index(string? q, int? schoolId, string? status)
+    public async Task<IActionResult> Index(string? q, int? schoolId, int? branchId, string? status)
     {
         ViewData["Title"] = "Classes";
         ViewData["ActiveMenu"] = "Classes";
@@ -26,16 +26,18 @@ public class ClassesController : Controller
             {
                 Query = q,
                 SchoolId = schoolId,
+                BranchId = branchId,
                 Status = status,
-                Classes = await _classes.GetAllAsync(q, schoolId, status),
-                Schools = await _classes.GetSchoolOptionsAsync(schoolId)
+                Classes = await _classes.GetAllAsync(q, schoolId, branchId, status),
+                Schools = await _classes.GetSchoolOptionsAsync(schoolId),
+                Branches = await _classes.GetBranchOptionsAsync(branchId, schoolId)
             };
             return View(model);
         }
         catch (Exception ex)
         {
             ViewData["Error"] = "Unable to load classes from the database. " + ex.Message;
-            return View(new ClassListViewModel { Query = q, SchoolId = schoolId, Status = status });
+            return View(new ClassListViewModel { Query = q, SchoolId = schoolId, BranchId = branchId, Status = status });
         }
     }
 
@@ -156,34 +158,34 @@ public class ClassesController : Controller
 
     private async Task ValidateClassAsync(ClassFormViewModel model)
     {
-        if (model.SchoolId > 0 && !await _classes.SchoolExistsAsync(model.SchoolId))
+        if (model.BranchId > 0 && !await _classes.BranchExistsAsync(model.BranchId))
         {
-            ModelState.AddModelError(nameof(model.SchoolId), "Selected school was not found.");
+            ModelState.AddModelError(nameof(model.BranchId), "Selected branch was not found.");
         }
 
-        if (model.SchoolId > 0 && !string.IsNullOrWhiteSpace(model.ClassName) &&
-            await _classes.NameExistsAsync(model.SchoolId, model.ClassName, model.ClassId > 0 ? model.ClassId : null))
+        if (model.BranchId > 0 && !string.IsNullOrWhiteSpace(model.ClassName) &&
+            await _classes.NameExistsAsync(model.BranchId, model.ClassName, model.ClassId > 0 ? model.ClassId : null))
         {
-            ModelState.AddModelError(nameof(model.ClassName), "This class name already exists for the selected school.");
+            ModelState.AddModelError(nameof(model.ClassName), "This class name already exists for the selected branch.");
         }
 
-        if (model.SchoolId > 0 && !string.IsNullOrWhiteSpace(model.ClassCode) &&
-            await _classes.CodeExistsAsync(model.SchoolId, model.ClassCode, model.ClassId > 0 ? model.ClassId : null))
+        if (model.BranchId > 0 && !string.IsNullOrWhiteSpace(model.ClassCode) &&
+            await _classes.CodeExistsAsync(model.BranchId, model.ClassCode, model.ClassId > 0 ? model.ClassId : null))
         {
-            ModelState.AddModelError(nameof(model.ClassCode), "This class code already exists for the selected school.");
+            ModelState.AddModelError(nameof(model.ClassCode), "This class code already exists for the selected branch.");
         }
     }
 
     private async Task<ClassFormViewModel> BuildFormAsync(ClassFormViewModel model)
     {
-        model.Schools = await _classes.GetSchoolOptionsAsync(model.SchoolId);
+        model.Branches = await _classes.GetBranchOptionsAsync(model.BranchId);
         return model;
     }
 
     private static ClassFormViewModel ToForm(SchoolClass schoolClass) => new()
     {
         ClassId = schoolClass.ClassId,
-        SchoolId = schoolClass.SchoolId,
+        BranchId = schoolClass.BranchId,
         ClassName = schoolClass.ClassName,
         ClassCode = schoolClass.ClassCode,
         DisplayOrder = schoolClass.DisplayOrder,
@@ -192,6 +194,6 @@ public class ClassesController : Controller
 
     private static string FriendlySqlError(SqlException ex) =>
         ex.Number is 2601 or 2627
-            ? "This class already exists for the selected school."
+            ? "This class already exists for the selected branch."
             : "The class record could not be saved. " + ex.Message;
 }

@@ -37,7 +37,7 @@
 
 <div class="table-card">
     <form class="toolbar" method="get" action="/Admin/Classes">
-        <input class="form-control" name="q" value="@Model.Query" placeholder="Search class name, code or school" />
+        <input class="form-control" name="q" value="@Model.Query" placeholder="Search class name, code, branch or school" />
         <select class="form-select" name="schoolId">
             <option value="">All Schools</option>
             @foreach (var school in Model.Schools)
@@ -49,6 +49,20 @@
                 else
                 {
                     <option value="@school.Value">@school.Text</option>
+                }
+            }
+        </select>
+        <select class="form-select" name="branchId">
+            <option value="">All Branches</option>
+            @foreach (var branch in Model.Branches)
+            {
+                if (Model.BranchId?.ToString() == branch.Value)
+                {
+                    <option value="@branch.Value" selected>@branch.Text</option>
+                }
+                else
+                {
+                    <option value="@branch.Value">@branch.Text</option>
                 }
             }
         </select>
@@ -81,6 +95,7 @@
                 <tr>
                     <th>Code</th>
                     <th>Class</th>
+                    <th>Branch</th>
                     <th>School</th>
                     <th>Order</th>
                     <th>Status</th>
@@ -91,7 +106,7 @@
             @if (Model.Classes.Count == 0)
             {
                 <tr>
-                    <td colspan="6" class="text-center muted py-4">No classes found. Add a class to get started.</td>
+                    <td colspan="7" class="text-center muted py-4">No classes found. Add a class to get started.</td>
                 </tr>
             }
             else
@@ -101,6 +116,7 @@
                     <tr>
                         <td>@(schoolClass.ClassCode ?? "-")</td>
                         <td><strong>@schoolClass.ClassName</strong></td>
+                        <td>@schoolClass.BranchName</td>
                         <td>@schoolClass.SchoolName</td>
                         <td>@(schoolClass.DisplayOrder?.ToString() ?? "-")</td>
                         <td><span class="@StatusClass(schoolClass.IsActive)">@schoolClass.StatusLabel</span></td>

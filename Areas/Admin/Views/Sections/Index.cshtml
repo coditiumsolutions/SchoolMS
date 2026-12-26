@@ -37,7 +37,7 @@
 
 <div class="table-card">
     <form class="toolbar" method="get" action="/Admin/Sections">
-        <input class="form-control" name="q" value="@Model.Query" placeholder="Search section, class, code or school" />
+        <input class="form-control" name="q" value="@Model.Query" placeholder="Search section, class, code, branch or school" />
         <select class="form-select" name="schoolId">
             <option value="">All Schools</option>
             @foreach (var school in Model.Schools)
@@ -95,6 +95,7 @@
                 <tr>
                     <th>Section</th>
                     <th>Class</th>
+                    <th>Branch</th>
                     <th>School</th>
                     <th>Capacity</th>
                     <th>Status</th>
@@ -105,7 +106,7 @@
             @if (Model.Sections.Count == 0)
             {
                 <tr>
-                    <td colspan="6" class="text-center muted py-4">No sections found. Add a section to get started.</td>
+                    <td colspan="7" class="text-center muted py-4">No sections found. Add a section to get started.</td>
                 </tr>
             }
             else
@@ -115,6 +116,7 @@
                     <tr>
                         <td><strong>@classSection.SectionName</strong></td>
                         <td>@classSection.ClassName</td>
+                        <td>@classSection.BranchName</td>
                         <td>@classSection.SchoolName</td>
                         <td>@(classSection.Capacity?.ToString() ?? "-")</td>
                         <td><span class="@StatusClass(classSection.IsActive)">@classSection.StatusLabel</span></td>

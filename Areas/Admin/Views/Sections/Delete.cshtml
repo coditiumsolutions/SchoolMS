@@ -28,7 +28,7 @@
     @if (hasRelated)
     {
         <div class="alert alert-warning">
-            This section has related records such as admissions, enrollments, or timetables. Delete is blocked. You can mark the section inactive from the Edit page.
+            This section has related records such as students, admissions, enrollments, or timetables. Delete is blocked. You can mark the section inactive from the Edit page.
         </div>
     }
     else
@@ -40,6 +40,7 @@
         <div class="col-md-4"><div class="muted">Section Name</div><strong>@Model.SectionName</strong></div>
         <div class="col-md-4"><div class="muted">Class</div><strong>@Model.ClassName</strong></div>
         <div class="col-md-4"><div class="muted">Status</div><strong>@Model.StatusLabel</strong></div>
+        <div class="col-md-4"><div class="muted">Branch</div><strong>@Model.BranchName</strong></div>
         <div class="col-md-4"><div class="muted">School</div><strong>@Model.SchoolName</strong></div>
         <div class="col-md-4"><div class="muted">Capacity</div><strong>@(Model.Capacity?.ToString() ?? "-")</strong></div>
     </div>

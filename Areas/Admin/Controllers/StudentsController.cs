@@ -15,7 +15,7 @@ public class StudentsController : Controller
         _students = students;
     }
 
-    public async Task<IActionResult> Index(string? q, int? schoolId, string? status)
+    public async Task<IActionResult> Index(string? q, int? schoolId, int? branchId, int? classId, string? status)
     {
         ViewData["Title"] = "Students";
         ViewData["ActiveMenu"] = "Students";
@@ -27,16 +27,20 @@ public class StudentsController : Controller
             {
                 Query = q,
                 SchoolId = schoolId,
+                BranchId = branchId,
+                ClassId = classId,
                 Status = status,
-                Students = await _students.GetAllAsync(q, schoolId, status),
-                Schools = await _students.GetSchoolOptionsAsync(schoolId)
+                Students = await _students.GetAllAsync(q, schoolId, branchId, classId, status),
+                Schools = await _students.GetSchoolOptionsAsync(schoolId),
+                Branches = await _students.GetBranchOptionsAsync(branchId, schoolId),
+                Classes = await _students.GetClassFilterOptionsAsync(classId, schoolId, branchId)
             };
             return View(model);
         }
         catch (Exception ex)
         {
             ViewData["Error"] = "Unable to load students from the database. " + ex.Message;
-            return View(new StudentListViewModel { Query = q, SchoolId = schoolId, Status = status });
+            return View(new StudentListViewModel { Query = q, SchoolId = schoolId, BranchId = branchId, ClassId = classId, Status = status });
         }
     }
 
@@ -167,31 +171,50 @@ public class StudentsController : Controller
             ModelState.AddModelError(nameof(model.DateOfBirth), "Date of birth cannot be in the future.");
         }
 
-        if (model.SchoolId > 0 && model.BranchId > 0 &&
-            !await _students.BranchBelongsToSchoolAsync(model.BranchId, model.SchoolId))
+        if (model.BranchId > 0 && !await _students.BranchExistsAsync(model.BranchId))
         {
-            ModelState.AddModelError(nameof(model.BranchId), "Selected branch does not belong to the selected school.");
+            ModelState.AddModelError(nameof(model.BranchId), "Selected branch was not found.");
         }
 
-        if (model.SchoolId > 0 && !string.IsNullOrWhiteSpace(model.StudentCode) &&
-            await _students.CodeExistsAsync(model.SchoolId, model.StudentCode, model.StudentId > 0 ? model.StudentId : null))
+        if (model.ClassId is > 0 && model.BranchId > 0 &&
+            !await _students.ClassBelongsToBranchAsync(model.ClassId.Value, model.BranchId))
         {
-            ModelState.AddModelError(nameof(model.StudentCode), "This student code already exists for the selected school.");
+            ModelState.AddModelError(nameof(model.ClassId), "Selected class does not belong to the selected branch.");
+        }
+
+        if (model.SectionId is > 0)
+        {
+            if (model.ClassId is not > 0)
+            {
+                ModelState.AddModelError(nameof(model.SectionId), "Select a class before choosing a section.");
+            }
+            else if (!await _students.SectionBelongsToClassAsync(model.SectionId.Value, model.ClassId.Value))
+            {
+                ModelState.AddModelError(nameof(model.SectionId), "Selected section does not belong to the selected class.");
+            }
+        }
+
+        if (model.BranchId > 0 && !string.IsNullOrWhiteSpace(model.StudentCode) &&
+            await _students.CodeExistsAsync(model.BranchId, model.StudentCode, model.StudentId > 0 ? model.StudentId : null))
+        {
+            ModelState.AddModelError(nameof(model.StudentCode), "This student code already exists for the selected branch.");
         }
     }
 
     private async Task<StudentFormViewModel> BuildFormAsync(StudentFormViewModel model)
     {
-        model.Schools = await _students.GetSchoolOptionsAsync(model.SchoolId);
-        model.Branches = await _students.GetBranchesAsync();
+        model.Branches = await _students.GetBranchOptionsAsync(model.BranchId);
+        model.Classes = await _students.GetClassesAsync(model.ClassId);
+        model.Sections = await _students.GetSectionsAsync(model.SectionId);
         return model;
     }
 
     private static StudentFormViewModel ToForm(SchoolMS.Models.Student student) => new()
     {
         StudentId = student.StudentId,
-        SchoolId = student.SchoolId,
         BranchId = student.BranchId,
+        ClassId = student.ClassId,
+        SectionId = student.SectionId,
         StudentCode = student.StudentCode,
         FullName = student.FullName,
         Gender = student.Gender,
@@ -207,6 +230,6 @@ public class StudentsController : Controller
 
     private static string FriendlySqlError(SqlException ex) =>
         ex.Number is 2601 or 2627
-            ? "This student code already exists for the selected school."
+            ? "This student code already exists for the selected branch."
             : "The student record could not be saved. " + ex.Message;
 }
