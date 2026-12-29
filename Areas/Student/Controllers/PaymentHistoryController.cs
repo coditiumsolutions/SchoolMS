@@ -6,9 +6,12 @@ namespace SchoolMS.Areas.Student.Controllers;
 [Area("Student")]
 public class PaymentHistoryController : Controller
 {
-    public IActionResult Index()
+    private readonly DbConnectionFactory _db;
+    public PaymentHistoryController(DbConnectionFactory db) => _db = db;
+
+    public async Task<IActionResult> Index()
     {
-        var page = StudentModuleCatalog.Get("PaymentHistory");
+        var page = await StudentModuleCatalog.GetAsync(_db, "PaymentHistory");
         if (page is null) return NotFound();
         ViewData["Title"] = page.Title;
         ViewData["ActiveMenu"] = "PaymentHistory";

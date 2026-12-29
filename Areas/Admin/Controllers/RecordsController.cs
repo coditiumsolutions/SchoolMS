@@ -314,7 +314,7 @@ public class RecordsController : Controller
 
     private static string? DefaultFormValue(SchemaColumn column) => column.ClrKind switch
     {
-        "bool" => column.Name is "IsActive" ? "true" : "false",
+        "bool" => column.Name is "IsActive" or "is_active" or "is_enabled" or "is_core" ? "true" : "false",
         "date" => DateTime.Today.ToString("yyyy-MM-dd"),
         "datetime" => DateTime.Now.ToString("yyyy-MM-ddTHH:mm"),
         _ when column.Options.Length > 0 => column.Options.Contains("Active") ? "Active" : column.Options.Contains("Pending") ? "Pending" : column.Options.Contains("Enrolled") ? "Enrolled" : column.Options.Contains("Unpaid") ? "Unpaid" : column.Options[0],

@@ -57,7 +57,7 @@ public sealed class DbConnectionFactory
         var builder = new SqlConnectionStringBuilder
         {
             DataSource = First(values, "Server", "Data Source", "Host"),
-            InitialCatalog = First(values, "Database", "Initial Catalog") ?? "SchoolMS",
+            InitialCatalog = First(values, "Database", "Initial Catalog") ?? "EMS",
             UserID = First(values, "Username", "User Id", "UserID", "Uid"),
             Password = First(values, "Password", "Pwd"),
             TrustServerCertificate = ParseBool(First(values, "TrustServerCertificate"), true),

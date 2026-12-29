@@ -241,154 +241,65 @@ public sealed class CrudRepository
 
     private static string LookupSql(SchemaTable table) => table.Name switch
     {
-        "Institutions" => """
-            SELECT x.InstitutionID AS Id, LTRIM(RTRIM(ISNULL(x.Name,N'') + N' (' + ISNULL(x.Code,N'') + N')')) AS Label
-            FROM dbo.Institutions x
+        "institutes" => """
+            SELECT x.id AS Id, x.name AS Label
+            FROM dbo.institutes x
             """,
-        "Campuses" => """
-            SELECT x.CampusID AS Id, x.Name + N' · ' + ISNULL(i.Name,N'') AS Label
-            FROM dbo.Campuses x
-            LEFT JOIN dbo.Institutions i ON i.InstitutionID = x.InstitutionID
+        "campuses" => """
+            SELECT x.id AS Id, x.name + N' · ' + ISNULL(i.name, N'') AS Label
+            FROM dbo.campuses x
+            LEFT JOIN dbo.institutes i ON i.id = x.institute_id
             """,
-        "Persons" => """
-            SELECT x.PersonID AS Id, LTRIM(RTRIM(ISNULL(x.FirstName,N'') + N' ' + ISNULL(x.LastName,N''))) AS Label
-            FROM dbo.Persons x
+        "users" => """
+            SELECT x.id AS Id, x.username + N' · ' + x.role AS Label
+            FROM dbo.users x
             """,
-        "Students" => """
-            SELECT x.StudentID AS Id, x.RegistrationNo + N' · ' + LTRIM(RTRIM(ISNULL(p.FirstName,N'') + N' ' + ISNULL(p.LastName,N''))) AS Label
-            FROM dbo.Students x
-            INNER JOIN dbo.Persons p ON p.PersonID = x.PersonID
+        "staff" => """
+            SELECT x.id AS Id, x.employee_no + N' · ' + x.full_name AS Label
+            FROM dbo.staff x
             """,
-        "Staff" => """
-            SELECT x.StaffID AS Id, x.EmployeeNo + N' · ' + LTRIM(RTRIM(ISNULL(p.FirstName,N'') + N' ' + ISNULL(p.LastName,N''))) AS Label
-            FROM dbo.Staff x
-            INNER JOIN dbo.Persons p ON p.PersonID = x.PersonID
+        "students" => """
+            SELECT x.id AS Id, x.admission_no + N' · ' + LTRIM(RTRIM(ISNULL(x.first_name,N'') + N' ' + ISNULL(x.last_name,N''))) AS Label
+            FROM dbo.students x
             """,
-        "Guardians" => """
-            SELECT x.GuardianID AS Id, LTRIM(RTRIM(ISNULL(p.FirstName,N'') + N' ' + ISNULL(p.LastName,N''))) AS Label
-            FROM dbo.Guardians x
-            INNER JOIN dbo.Persons p ON p.PersonID = x.PersonID
+        "academic_years" => """
+            SELECT x.id AS Id, x.name + N' · ' + ISNULL(c.name, N'') AS Label
+            FROM dbo.academic_years x
+            LEFT JOIN dbo.campuses c ON c.id = x.campus_id
             """,
-        "Users" => """
-            SELECT x.UserID AS Id, x.UserName AS Label
-            FROM dbo.Users x
+        "classes" => """
+            SELECT x.id AS Id, x.name + N'-' + x.section + N' · ' + ISNULL(c.name, N'') AS Label
+            FROM dbo.classes x
+            LEFT JOIN dbo.campuses c ON c.id = x.campus_id
             """,
-        "Departments" => """
-            SELECT x.DepartmentID AS Id, x.Name + N' · ' + ISNULL(c.Name,N'') AS Label
-            FROM dbo.Departments x
-            LEFT JOIN dbo.Campuses c ON c.CampusID = x.CampusID
+        "subjects" => """
+            SELECT x.id AS Id, ISNULL(x.code + N' · ', N'') + x.name + N' · ' + ISNULL(cl.name, N'') + N'-' + ISNULL(cl.section, N'') AS Label
+            FROM dbo.subjects x
+            LEFT JOIN dbo.classes cl ON cl.id = x.class_id
             """,
-        "Programs" => """
-            SELECT x.ProgramID AS Id, x.Name AS Label
-            FROM dbo.Programs x
+        "exams" => """
+            SELECT x.id AS Id, x.name AS Label
+            FROM dbo.exams x
             """,
-        "ProgramLevels" => """
-            SELECT x.LevelID AS Id, ISNULL(p.Name,N'') + N' · ' + x.Name AS Label
-            FROM dbo.ProgramLevels x
-            LEFT JOIN dbo.Programs p ON p.ProgramID = x.ProgramID
+        "exam_subjects" => """
+            SELECT x.id AS Id, ISNULL(e.name, N'') + N' · ' + ISNULL(s.name, N'') AS Label
+            FROM dbo.exam_subjects x
+            LEFT JOIN dbo.exams e ON e.id = x.exam_id
+            LEFT JOIN dbo.subjects s ON s.id = x.subject_id
             """,
-        "Courses" => """
-            SELECT x.CourseID AS Id, x.Code + N' · ' + x.Title AS Label
-            FROM dbo.Courses x
+        "fees" => """
+            SELECT x.id AS Id, x.title + N' · ' + CONVERT(nvarchar(20), x.student_id) AS Label
+            FROM dbo.fees x
             """,
-        "AcademicSessions" => """
-            SELECT x.SessionID AS Id, x.Name + N' · ' + ISNULL(i.Code,N'') AS Label
-            FROM dbo.AcademicSessions x
-            LEFT JOIN dbo.Institutions i ON i.InstitutionID = x.InstitutionID
+        "modules" => """
+            SELECT x.id AS Id, x.code + N' · ' + x.name AS Label
+            FROM dbo.modules x
             """,
-        "Terms" => """
-            SELECT x.TermID AS Id, x.Name + N' · ' + ISNULL(s.Name,N'') AS Label
-            FROM dbo.Terms x
-            LEFT JOIN dbo.AcademicSessions s ON s.SessionID = x.SessionID
-            """,
-        "Sections" => """
-            SELECT x.SectionID AS Id, ISNULL(l.Name,N'') + N' · ' + x.Name + N' · ' + ISNULL(s.Name,N'') AS Label
-            FROM dbo.Sections x
-            LEFT JOIN dbo.ProgramLevels l ON l.LevelID = x.LevelID
-            LEFT JOIN dbo.AcademicSessions s ON s.SessionID = x.SessionID
-            """,
-        "CourseOfferings" => """
-            SELECT x.OfferingID AS Id, ISNULL(c.Code,N'') + N' · ' + ISNULL(c.Title,N'') + N' / ' + ISNULL(sec.Name,N'') AS Label
-            FROM dbo.CourseOfferings x
-            LEFT JOIN dbo.Courses c ON c.CourseID = x.CourseID
-            LEFT JOIN dbo.Sections sec ON sec.SectionID = x.SectionID
-            """,
-        "Enrollments" => """
-            SELECT x.EnrollmentID AS Id, ISNULL(st.RegistrationNo,N'') + N' · ' + ISNULL(sec.Name,N'') + ISNULL(N' / ' + x.RollNo, N'') AS Label
-            FROM dbo.Enrollments x
-            LEFT JOIN dbo.Students st ON st.StudentID = x.StudentID
-            LEFT JOIN dbo.Sections sec ON sec.SectionID = x.SectionID
-            """,
-        "StudentCourses" => """
-            SELECT x.StudentCourseID AS Id, ISNULL(st.RegistrationNo,N'') + N' · ' + ISNULL(c.Code,N'') AS Label
-            FROM dbo.StudentCourses x
-            LEFT JOIN dbo.Enrollments e ON e.EnrollmentID = x.EnrollmentID
-            LEFT JOIN dbo.Students st ON st.StudentID = e.StudentID
-            LEFT JOIN dbo.CourseOfferings o ON o.OfferingID = x.OfferingID
-            LEFT JOIN dbo.Courses c ON c.CourseID = o.CourseID
-            """,
-        "ExamSchedules" => """
-            SELECT x.ExamScheduleID AS Id, ISNULL(e.Name,N'') + N' · ' + CONVERT(nvarchar(16), x.ExamDateTime, 120) AS Label
-            FROM dbo.ExamSchedules x
-            LEFT JOIN dbo.Exams e ON e.ExamID = x.ExamID
-            """,
-        "Rooms" => """
-            SELECT x.RoomID AS Id, x.RoomNo + N' · ' + ISNULL(c.Name,N'') AS Label
-            FROM dbo.Rooms x
-            LEFT JOIN dbo.Campuses c ON c.CampusID = x.CampusID
-            """,
-        "Books" => """
-            SELECT x.BookID AS Id, x.Title AS Label
-            FROM dbo.Books x
-            """,
-        "BookCopies" => """
-            SELECT x.CopyID AS Id, x.Barcode + N' · ' + ISNULL(b.Title,N'') AS Label
-            FROM dbo.BookCopies x
-            LEFT JOIN dbo.Books b ON b.BookID = x.BookID
-            """,
-        "FeeInvoices" => """
-            SELECT x.InvoiceID AS Id, x.InvoiceNo AS Label
-            FROM dbo.FeeInvoices x
-            """,
-        "Assignments" => """
-            SELECT x.AssignmentID AS Id, x.Title AS Label
-            FROM dbo.Assignments x
-            """,
-        "Exams" => """
-            SELECT x.ExamID AS Id, x.Name AS Label
-            FROM dbo.Exams x
-            """,
-        "Hostels" => """
-            SELECT x.HostelID AS Id, x.Name AS Label
-            FROM dbo.Hostels x
-            """,
-        "Vehicles" => """
-            SELECT x.VehicleID AS Id, x.RegistrationNo AS Label
-            FROM dbo.Vehicles x
-            """,
-        "TransportRoutes" => """
-            SELECT x.RouteID AS Id, x.RouteName AS Label
-            FROM dbo.TransportRoutes x
-            """,
-        "FeeTypes" => """
-            SELECT x.FeeTypeID AS Id, x.Name AS Label
-            FROM dbo.FeeTypes x
-            """,
-        "GradingScales" => """
-            SELECT x.GradingScaleID AS Id, x.Name AS Label
-            FROM dbo.GradingScales x
-            """,
-        "Roles" => """
-            SELECT x.RoleID AS Id, x.RoleName AS Label
-            FROM dbo.Roles x
-            """,
-        "Permissions" => """
-            SELECT x.PermissionID AS Id, x.PermissionName AS Label
-            FROM dbo.Permissions x
-            """,
-        "InstitutionTypes" => """
-            SELECT x.InstitutionTypeID AS Id, x.TypeName AS Label
-            FROM dbo.InstitutionTypes x
+        "enrollments" => """
+            SELECT x.id AS Id, ISNULL(st.admission_no, N'') + N' · ' + ISNULL(cl.name, N'') + N'-' + ISNULL(cl.section, N'') AS Label
+            FROM dbo.enrollments x
+            LEFT JOIN dbo.students st ON st.id = x.student_id
+            LEFT JOIN dbo.classes cl ON cl.id = x.class_id
             """,
         _ => $"SELECT x.[{table.PrimaryKeys[0]}] AS Id, {table.DisplaySql} AS Label FROM dbo.[{table.Name}] x"
     };
@@ -397,7 +308,7 @@ public sealed class CrudRepository
         table.Columns.Where(column =>
             !column.IsIdentity &&
             !column.IsComputed &&
-            column.Name is not ("CreatedAt" or "LastLoginAt") &&
+            column.Name is not ("CreatedAt" or "LastLoginAt" or "created_at" or "last_login") &&
             !(column.IsPassword && isEdit));
 
     private static string ColumnStorageName(SchemaColumn column) => column.Name;

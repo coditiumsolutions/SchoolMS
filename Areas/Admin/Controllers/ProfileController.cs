@@ -1,26 +1,18 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using SchoolMS.Models;
+using SchoolMS.Data;
 
 namespace SchoolMS.Areas.Admin.Controllers;
 
 [Area("Admin")]
 public class ProfileController : Controller
 {
-    public IActionResult Index()
+    private readonly DbConnectionFactory _db;
+    public ProfileController(DbConnectionFactory db) => _db = db;
+
+    public async Task<IActionResult> Index()
     {
         ViewData["Title"] = "My Profile";
         ViewData["ActiveMenu"] = "Profile";
-        return View(new ProfileViewModel
-        {
-            Role = "Administrator",
-            FullName = "System Administrator",
-            Username = "admin",
-            Email = "admin@crescent.edu.pk",
-            Phone = "0300-1112233",
-            DepartmentOrClass = "Administration",
-            Identifier = "EMP-000",
-            Address = "Main Campus, Gulberg III, Lahore"
-        });
+        return View(await EmsPortalData.ProfileAsync(_db, "Administrator"));
     }
 }
-

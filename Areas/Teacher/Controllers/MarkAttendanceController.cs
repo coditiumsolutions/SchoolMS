@@ -1,31 +1,18 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using SchoolMS.Data;
-using SchoolMS.Models;
 
 namespace SchoolMS.Areas.Teacher.Controllers;
 
 [Area("Teacher")]
 public class MarkAttendanceController : Controller
 {
-    public IActionResult Index()
+    private readonly DbConnectionFactory _db;
+    public MarkAttendanceController(DbConnectionFactory db) => _db = db;
+
+    public async Task<IActionResult> Index()
     {
         ViewData["Title"] = "Mark Student Attendance";
         ViewData["ActiveMenu"] = "MarkAttendance";
-        var students = SampleData.Students
-            .Where(s => s.ClassName == "Grade 8" && s.Section == "A")
-            .Select(s => new AttendanceStudentRow
-            {
-                RollNo = s.AdmissionNo,
-                Name = s.Name,
-                Status = s.Name == "Zain Ali" ? "Late" : "Present"
-            }).ToList();
-
-        return View(new AttendanceMarkViewModel
-        {
-            ClassName = "Grade 8",
-            Section = "A",
-            Date = SampleData.Today,
-            Students = students
-        });
+        return View(await EmsPortalData.MarkAttendanceAsync(_db));
     }
 }

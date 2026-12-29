@@ -6,9 +6,12 @@ namespace SchoolMS.Areas.Student.Controllers;
 [Area("Student")]
 public class MyAttendanceController : Controller
 {
-    public IActionResult Index()
+    private readonly DbConnectionFactory _db;
+    public MyAttendanceController(DbConnectionFactory db) => _db = db;
+
+    public async Task<IActionResult> Index()
     {
-        var page = StudentModuleCatalog.Get("MyAttendance");
+        var page = await StudentModuleCatalog.GetAsync(_db, "MyAttendance");
         if (page is null) return NotFound();
         ViewData["Title"] = page.Title;
         ViewData["ActiveMenu"] = "MyAttendance";

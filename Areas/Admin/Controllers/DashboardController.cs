@@ -23,7 +23,7 @@ public class DashboardController : Controller
         }
         catch (Exception ex)
         {
-            ViewData["Error"] = "Unable to load dashboard data from SchoolMS2. " + ex.Message;
+            ViewData["Error"] = "Unable to load dashboard data from EMS. " + ex.Message;
             return View(DashboardFactory.Admin());
         }
     }

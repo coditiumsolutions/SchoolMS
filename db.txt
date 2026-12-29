@@ -1,1164 +1,590 @@
-# Version: 1.3 | UpdatedAt: 26/12/2026
-# Database: SchoolMS2
+# Version: 1.4 | UpdatedAt: 30/12/2026
+# Database: EMS
 # Engine: SQL Server
 # Source: live schema introspection
 
 Relationship summary
-  Institutions 1---* Campuses, AcademicSessions, Courses, FeeTypes, GradingScales, Notices, Students, UserRoles
-  Institutions 1---* Institutions (optional ParentInstitutionID)
-  Campuses 1---* Departments, Staff, Rooms, Hostels, Vehicles, BookCopies, Notices
-  Departments 1---* Programs, Staff
-  Programs 1---* ProgramLevels, Admissions
-  ProgramLevels 1---* Sections, ProgramCourses, FeeStructures
-  AcademicSessions 1---* Terms, Sections, Admissions, FeeStructures
-  Terms 1---* CourseOfferings, Exams
-  Persons 1---* Students, Staff, Guardians, Users, Admissions, BookLoans, LeaveRequests
-  Students 1---* Enrollments, StudentGuardians, HostelAllocations, StudentTransport
-  Enrollments 1---* StudentCourses, FeeInvoices
-  CourseOfferings 1---* StudentCourses, ClassSchedules, Assignments, ExamSchedules
+  academic_years 1---* classes, exams, fees
+  campuses 1---* academic_years, campus_modules, classes, exams, staff, students, users
+  classes 1---* attendance, enrollments, subjects
+  exam_subjects 1---* results
+  exams 1---* exam_subjects
+  fees 1---* payments
+  institutes 1---* campuses
+  modules 1---* campus_modules, user_modules
+  staff 1---* classes, subjects
+  students 1---* attendance, enrollments, fees, results
+  subjects 1---* exam_subjects, timetable
+  users 1---* attendance, payments, staff, students, user_modules
 
 All foreign keys
-  AcademicSessions.InstitutionID -> Institutions.InstitutionID  [FK__AcademicS__Insti__14270015]
-  Admissions.PersonID -> Persons.PersonID  [FK__Admission__Perso__3B40CD36]
-  Admissions.ProgramID -> Programs.ProgramID  [FK__Admission__Progr__3C34F16F]
-  Admissions.SessionID -> AcademicSessions.SessionID  [FK__Admission__Sessi__3D2915A8]
-  Assignments.OfferingID -> CourseOfferings.OfferingID  [FK__Assignmen__Offer__04AFB25B]
-  AssignmentSubmissions.AssignmentID -> Assignments.AssignmentID  [FK__Assignmen__Assig__09746778]
-  AssignmentSubmissions.StudentCourseID -> StudentCourses.StudentCourseID  [FK__Assignmen__Stude__0A688BB1]
-  AuditLogs.UserID -> Users.UserID  [FK__AuditLogs__UserI__3BFFE745]
-  BookCopies.BookID -> Books.BookID  [FK__BookCopie__BookI__43A1090D]
-  BookCopies.CampusID -> Campuses.CampusID  [FK__BookCopie__Campu__44952D46]
-  BookLoans.CopyID -> BookCopies.CopyID  [FK__BookLoans__CopyI__477199F1]
-  BookLoans.PersonID -> Persons.PersonID  [FK__BookLoans__Perso__4865BE2A]
-  Campuses.InstitutionID -> Institutions.InstitutionID  [FK__Campuses__Instit__5441852A]
-  ClassSchedules.OfferingID -> CourseOfferings.OfferingID  [FK__ClassSche__Offer__503BEA1C]
-  ClassSchedules.RoomID -> Rooms.RoomID  [FK__ClassSche__RoomI__51300E55]
-  CourseOfferings.CourseID -> Courses.CourseID  [FK__CourseOff__Cours__3587F3E0]
-  CourseOfferings.SectionID -> Sections.SectionID  [FK__CourseOff__Secti__367C1819]
-  CourseOfferings.TeacherID -> Staff.StaffID  [FK__CourseOff__Teach__37703C52]
-  CourseOfferings.TermID -> Terms.TermID  [FK__CourseOff__TermI__3493CFA7]
-  Courses.InstitutionID -> Institutions.InstitutionID  [FK__Courses__Institu__25518C17]
-  Departments.CampusID -> Campuses.CampusID  [FK__Departmen__Campu__59063A47]
-  Enrollments.SectionID -> Sections.SectionID  [FK__Enrollmen__Secti__44CA3770]
-  Enrollments.StudentID -> Students.StudentID  [FK__Enrollmen__Stude__43D61337]
-  ExamResults.ExamScheduleID -> ExamSchedules.ExamScheduleID  [FK__ExamResul__ExamS__7EF6D905]
-  ExamResults.StudentCourseID -> StudentCourses.StudentCourseID  [FK__ExamResul__Stude__7FEAFD3E]
-  Exams.GradingScaleID -> GradingScales.GradingScaleID  [FK__Exams__GradingSc__72910220]
-  Exams.TermID -> Terms.TermID  [FK__Exams__TermID__719CDDE7]
-  ExamSchedules.ExamID -> Exams.ExamID  [FK__ExamSched__ExamI__76619304]
-  ExamSchedules.OfferingID -> CourseOfferings.OfferingID  [FK__ExamSched__Offer__7755B73D]
-  ExamSchedules.RoomID -> Rooms.RoomID  [FK__ExamSched__RoomI__7849DB76]
-  FeeInvoiceItems.FeeTypeID -> FeeTypes.FeeTypeID  [FK__FeeInvoic__FeeTy__2334397B]
-  FeeInvoiceItems.InvoiceID -> FeeInvoices.InvoiceID  [FK__FeeInvoic__Invoi__22401542]
-  FeeInvoices.EnrollmentID -> Enrollments.EnrollmentID  [FK__FeeInvoic__Enrol__1B9317B3]
-  FeeStructures.FeeTypeID -> FeeTypes.FeeTypeID  [FK__FeeStruct__FeeTy__15DA3E5D]
-  FeeStructures.LevelID -> ProgramLevels.LevelID  [FK__FeeStruct__Level__14E61A24]
-  FeeStructures.SessionID -> AcademicSessions.SessionID  [FK__FeeStruct__Sessi__13F1F5EB]
-  FeeTypes.InstitutionID -> Institutions.InstitutionID  [FK__FeeTypes__Instit__10216507]
-  GradingScaleDetails.GradingScaleID -> GradingScales.GradingScaleID  [FK__GradingSc__Gradi__6CD828CA]
-  GradingScales.InstitutionID -> Institutions.InstitutionID  [FK__GradingSc__Insti__690797E6]
-  Guardians.PersonID -> Persons.PersonID  [FK__Guardians__Perso__0B91BA14]
-  HostelAllocations.HostelID -> Hostels.HostelID  [FK__HostelAll__Hoste__5F492382]
-  HostelAllocations.StudentID -> Students.StudentID  [FK__HostelAll__Stude__603D47BB]
-  Hostels.CampusID -> Campuses.CampusID  [FK__Hostels__CampusI__5C6CB6D7]
-  Institutions.InstitutionTypeID -> InstitutionTypes.InstitutionTypeID  [FK__Instituti__Insti__4D94879B]
-  Institutions.ParentInstitutionID -> Institutions.InstitutionID  [FK__Instituti__Paren__4E88ABD4]
-  LeaveRequests.ApprovedBy -> Users.UserID  [FK__LeaveRequ__Appro__6442E2C9]
-  LeaveRequests.PersonID -> Persons.PersonID  [FK__LeaveRequ__Perso__6166761E]
-  Notices.CampusID -> Campuses.CampusID  [FK__Notices__CampusI__373B3228]
-  Notices.CreatedBy -> Users.UserID  [FK__Notices__Created__39237A9A]
-  Notices.InstitutionID -> Institutions.InstitutionID  [FK__Notices__Institu__36470DEF]
-  Payments.InvoiceID -> FeeInvoices.InvoiceID  [FK__Payments__Invoic__28ED12D1]
-  Payments.ReceivedBy -> Users.UserID  [FK__Payments__Receiv__2CBDA3B5]
-  Payroll.StaffID -> Staff.StaffID  [FK__Payroll__StaffID__308E3499]
-  ProgramCourses.CourseID -> Courses.CourseID  [FK__ProgramCo__Cours__2A164134]
-  ProgramCourses.LevelID -> ProgramLevels.LevelID  [FK__ProgramCo__Level__29221CFB]
-  ProgramLevels.ProgramID -> Programs.ProgramID  [FK__ProgramLe__Progr__2180FB33]
-  Programs.DepartmentID -> Departments.DepartmentID  [FK__Programs__Depart__1DB06A4F]
-  RolePermissions.PermissionID -> Permissions.PermissionID  [FK__RolePermi__Permi__76969D2E]
-  RolePermissions.RoleID -> Roles.RoleID  [FK__RolePermi__RoleI__75A278F5]
-  Rooms.CampusID -> Campuses.CampusID  [FK__Rooms__CampusID__5CD6CB2B]
-  Sections.LevelID -> ProgramLevels.LevelID  [FK__Sections__LevelI__2FCF1A8A]
-  Sections.SessionID -> AcademicSessions.SessionID  [FK__Sections__Sessio__2EDAF651]
-  Staff.CampusID -> Campuses.CampusID  [FK__Staff__CampusID__7C4F7684]
-  Staff.DepartmentID -> Departments.DepartmentID  [FK__Staff__Departmen__7D439ABD]
-  Staff.PersonID -> Persons.PersonID  [FK__Staff__PersonID__7B5B524B]
-  StaffAttendance.StaffID -> Staff.StaffID  [FK__StaffAtte__Staff__5D95E53A]
-  StudentAttendance.MarkedBy -> Users.UserID  [FK__StudentAt__Marke__59C55456]
-  StudentAttendance.StudentCourseID -> StudentCourses.StudentCourseID  [FK__StudentAt__Stude__56E8E7AB]
-  StudentCourses.EnrollmentID -> Enrollments.EnrollmentID  [FK__StudentCo__Enrol__4B7734FF]
-  StudentCourses.OfferingID -> CourseOfferings.OfferingID  [FK__StudentCo__Offer__4C6B5938]
-  StudentGuardians.GuardianID -> Guardians.GuardianID  [FK__StudentGu__Guard__0F624AF8]
-  StudentGuardians.StudentID -> Students.StudentID  [FK__StudentGu__Stude__0E6E26BF]
-  Students.InstitutionID -> Institutions.InstitutionID  [FK__Students__Instit__05D8E0BE]
-  Students.PersonID -> Persons.PersonID  [FK__Students__Person__04E4BC85]
-  StudentTransport.RouteID -> TransportRoutes.RouteID  [FK__StudentTr__Route__589C25F3]
-  StudentTransport.StudentID -> Students.StudentID  [FK__StudentTr__Stude__57A801BA]
-  Terms.SessionID -> AcademicSessions.SessionID  [FK__Terms__SessionID__18EBB532]
-  TransportRoutes.VehicleID -> Vehicles.VehicleID  [FK__Transport__Vehic__52E34C9D]
-  UserRoles.InstitutionID -> Institutions.InstitutionID  [FK__UserRoles__Insti__72C60C4A]
-  UserRoles.RoleID -> Roles.RoleID  [FK__UserRoles__RoleI__71D1E811]
-  UserRoles.UserID -> Users.UserID  [FK__UserRoles__UserI__70DDC3D8]
-  Users.PersonID -> Persons.PersonID  [FK__Users__PersonID__6754599E]
-  Vehicles.CampusID -> Campuses.CampusID  [FK__Vehicles__Campus__4E1E9780]
-  Vehicles.DriverID -> Staff.StaffID  [FK__Vehicles__Driver__5006DFF2]
+  academic_years.campus_id -> campuses.id  [FK__academic___campu__18EBB532]
+  attendance.class_id -> classes.id  [FK__attendanc__class__40058253]
+  attendance.marked_by -> users.id  [FK__attendanc__marke__40F9A68C]
+  attendance.student_id -> students.id  [FK__attendanc__stude__3F115E1A]
+  campus_modules.campus_id -> campuses.id  [FK__campus_mo__campu__0D7A0286]
+  campus_modules.module_id -> modules.id  [FK__campus_mo__modul__0E6E26BF]
+  campuses.institute_id -> institutes.id  [FK__campuses__instit__76969D2E]
+  classes.academic_year_id -> academic_years.id  [FK__classes__academi__1F98B2C1]
+  classes.campus_id -> campuses.id  [FK__classes__campus___1DB06A4F]
+  classes.class_teacher_id -> staff.id  [FK__classes__class_t__1EA48E88]
+  enrollments.class_id -> classes.id  [FK__enrollmen__class__2FCF1A8A]
+  enrollments.student_id -> students.id  [FK__enrollmen__stude__2EDAF651]
+  exam_subjects.exam_id -> exams.id  [FK__exam_subj__exam___4A8310C6]
+  exam_subjects.subject_id -> subjects.id  [FK__exam_subj__subje__4B7734FF]
+  exams.academic_year_id -> academic_years.id  [FK__exams__academic___44CA3770]
+  exams.campus_id -> campuses.id  [FK__exams__campus_id__43D61337]
+  fees.academic_year_id -> academic_years.id  [FK__fees__academic_y__5AB9788F]
+  fees.student_id -> students.id  [FK__fees__student_id__59C55456]
+  payments.fee_id -> fees.id  [FK__payments__fee_id__625A9A57]
+  payments.received_by -> users.id  [FK__payments__receiv__634EBE90]
+  payments.reversed_by -> users.id  [FK__payments__revers__6166761E]
+  results.exam_subject_id -> exam_subjects.id  [FK__results__exam_su__5224328E]
+  results.student_id -> students.id  [FK__results__student__531856C7]
+  staff.campus_id -> campuses.id  [FK__staff__campus_id__04E4BC85]
+  staff.user_id -> users.id  [FK__staff__user_id__05D8E0BE]
+  students.campus_id -> campuses.id  [FK__students__campus__2739D489]
+  students.parent_user_id -> users.id  [FK__students__parent__29221CFB]
+  students.user_id -> users.id  [FK__students__user_i__282DF8C2]
+  subjects.class_id -> classes.id  [FK__subjects__class___339FAB6E]
+  subjects.teacher_id -> staff.id  [FK__subjects__teache__3493CFA7]
+  timetable.subject_id -> subjects.id  [FK__timetable__subje__3A4CA8FD]
+  user_modules.module_id -> modules.id  [FK__user_modu__modul__123EB7A3]
+  user_modules.user_id -> users.id  [FK__user_modu__user___114A936A]
+  users.campus_id -> campuses.id  [FK__users__campus_id__7F2BE32F]
 
-Table: dbo.AcademicSessions
-Primary Key: SessionID
+Table: dbo.academic_years
+Primary Key: id
 Unique constraints:
-  UQ__Academic__EAC1E10338820F5C (InstitutionID, Name)
+  UQ__academic__B6B68D210F176177 (campus_id, name)
 Foreign keys:
-  InstitutionID -> Institutions.InstitutionID (FK__AcademicS__Insti__14270015; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  campus_id -> campuses.id (FK__academic___campu__18EBB532; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
 Referenced by:
-  Admissions.SessionID (FK__Admission__Sessi__3D2915A8)
-  FeeStructures.SessionID (FK__FeeStruct__Sessi__13F1F5EB)
-  Sections.SessionID (FK__Sections__Sessio__2EDAF651)
-  Terms.SessionID (FK__Terms__SessionID__18EBB532)
+  classes.academic_year_id (FK__classes__academi__1F98B2C1)
+  exams.academic_year_id (FK__exams__academic___44CA3770)
+  fees.academic_year_id (FK__fees__academic_y__5AB9788F)
 Columns:
-  SessionID                int                  PK, IDENTITY, NOT NULL
-  InstitutionID            int                  NOT NULL, FK -> Institutions.InstitutionID
-  Name                     nvarchar(50)         NOT NULL
-  StartDate                date                 NOT NULL
-  EndDate                  date                 NOT NULL
+  id                       int                  PK, IDENTITY, NOT NULL
+  campus_id                int                  NOT NULL, FK -> campuses.id
+  name                     nvarchar(20)         NOT NULL
+  start_date               date                 NOT NULL
+  end_date                 date                 NOT NULL
+  status                   nvarchar(20)         NOT NULL, DEFAULT ('planned')
 Indexes:
-  PK PK__Academic__C9F49270B209D94B (SessionID)
-  UNIQUE UQ__Academic__EAC1E10338820F5C (InstitutionID, Name)
+  PK PK__academic__3213E83F04FB7A66 (id)
+  UNIQUE UQ__academic__B6B68D210F176177 (campus_id, name)
+  UNIQUE ux_current_year (campus_id) WHERE ([status]='current')
 
 ========================================================================
-Table: dbo.Admissions
-Primary Key: AdmissionID
+Table: dbo.attendance
+Primary Key: id
 Unique constraints:
-  UQ__Admissio__4CB4591588459292 (PersonID, ProgramID, SessionID)
+  UQ__attendan__E30E9A43E3E9D322 (student_id, attendance_date)
 Foreign keys:
-  PersonID -> Persons.PersonID (FK__Admission__Perso__3B40CD36; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-  ProgramID -> Programs.ProgramID (FK__Admission__Progr__3C34F16F; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-  SessionID -> AcademicSessions.SessionID (FK__Admission__Sessi__3D2915A8; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  class_id -> classes.id (FK__attendanc__class__40058253; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  marked_by -> users.id (FK__attendanc__marke__40F9A68C; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  student_id -> students.id (FK__attendanc__stude__3F115E1A; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
 Columns:
-  AdmissionID              int                  PK, IDENTITY, NOT NULL
-  PersonID                 int                  NOT NULL, FK -> Persons.PersonID
-  ProgramID                int                  NOT NULL, FK -> Programs.ProgramID
-  SessionID                int                  NOT NULL, FK -> AcademicSessions.SessionID
-  ApplicationDate          date                 NOT NULL, DEFAULT (CONVERT([date],getdate()))
-  Status                   nvarchar(20)         NOT NULL, DEFAULT (N'Pending')
+  id                       bigint               PK, IDENTITY, NOT NULL
+  student_id               int                  NOT NULL, FK -> students.id
+  class_id                 int                  NOT NULL, FK -> classes.id
+  attendance_date          date                 NOT NULL
+  status                   nvarchar(20)         NOT NULL
+  marked_by                int                  NULL, FK -> users.id
 Indexes:
-  PK PK__Admissio__C97EEFA2CBCE179D (AdmissionID)
-  UNIQUE UQ__Admissio__4CB4591588459292 (PersonID, ProgramID, SessionID)
+  PK PK__attendan__3213E83F509F4D09 (id)
+  UNIQUE UQ__attendan__E30E9A43E3E9D322 (student_id, attendance_date)
 
 ========================================================================
-Table: dbo.Assignments
-Primary Key: AssignmentID
+Table: dbo.campus_modules
+Primary Key: campus_id, module_id
 Foreign keys:
-  OfferingID -> CourseOfferings.OfferingID (FK__Assignmen__Offer__04AFB25B; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  campus_id -> campuses.id (FK__campus_mo__campu__0D7A0286; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  module_id -> modules.id (FK__campus_mo__modul__0E6E26BF; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+Columns:
+  campus_id                int                  PK, NOT NULL, FK -> campuses.id
+  module_id                int                  PK, NOT NULL, FK -> modules.id
+  is_enabled               bit                  NOT NULL, DEFAULT ((0))
+Indexes:
+  PK PK__campus_m__203A4FB44E9AF352 (campus_id, module_id)
+
+========================================================================
+Table: dbo.campuses
+Primary Key: id
+Unique constraints:
+  UQ__campuses__B95DA01B7FDCD33D (institute_id, code)
+Foreign keys:
+  institute_id -> institutes.id (FK__campuses__instit__76969D2E; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
 Referenced by:
-  AssignmentSubmissions.AssignmentID (FK__Assignmen__Assig__09746778)
+  academic_years.campus_id (FK__academic___campu__18EBB532)
+  campus_modules.campus_id (FK__campus_mo__campu__0D7A0286)
+  classes.campus_id (FK__classes__campus___1DB06A4F)
+  exams.campus_id (FK__exams__campus_id__43D61337)
+  staff.campus_id (FK__staff__campus_id__04E4BC85)
+  students.campus_id (FK__students__campus__2739D489)
+  users.campus_id (FK__users__campus_id__7F2BE32F)
 Columns:
-  AssignmentID             int                  PK, IDENTITY, NOT NULL
-  OfferingID               int                  NOT NULL, FK -> CourseOfferings.OfferingID
-  Title                    nvarchar(200)        NOT NULL
-  Description              nvarchar(max)        NULL
-  DueDate                  datetime2(0)         NOT NULL
-  TotalMarks               decimal(6,2)         NOT NULL
+  id                       int                  PK, IDENTITY, NOT NULL
+  institute_id             int                  NOT NULL, FK -> institutes.id
+  name                     nvarchar(150)        NOT NULL
+  code                     nvarchar(20)         NOT NULL
+  principal_name           nvarchar(100)        NULL
+  phone                    nvarchar(20)         NULL
+  email                    nvarchar(120)        NULL
+  address                  nvarchar(255)        NULL
+  city                     nvarchar(80)         NULL
+  is_active                bit                  NOT NULL, DEFAULT ((1))
 Indexes:
-  PK PK__Assignme__32499E575C2DEC66 (AssignmentID)
+  PK PK__campuses__3213E83FDAF03572 (id)
+  UNIQUE UQ__campuses__B95DA01B7FDCD33D (institute_id, code)
 
 ========================================================================
-Table: dbo.AssignmentSubmissions
-Primary Key: SubmissionID
+Table: dbo.classes
+Primary Key: id
 Unique constraints:
-  UQ__Assignme__05AA7CAD8275077A (AssignmentID, StudentCourseID)
+  UQ__classes__B68DBCB7BEEC89D4 (campus_id, name, section, academic_year_id)
 Foreign keys:
-  AssignmentID -> Assignments.AssignmentID (FK__Assignmen__Assig__09746778; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-  StudentCourseID -> StudentCourses.StudentCourseID (FK__Assignmen__Stude__0A688BB1; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-Columns:
-  SubmissionID             int                  PK, IDENTITY, NOT NULL
-  AssignmentID             int                  NOT NULL, FK -> Assignments.AssignmentID
-  StudentCourseID          int                  NOT NULL, FK -> StudentCourses.StudentCourseID
-  SubmittedAt              datetime2(0)         NOT NULL, DEFAULT (sysutcdatetime())
-  FilePath                 nvarchar(300)        NULL
-  ObtainedMarks            decimal(6,2)         NULL
-Indexes:
-  PK PK__Assignme__449EE105AF8D9117 (SubmissionID)
-  UNIQUE UQ__Assignme__05AA7CAD8275077A (AssignmentID, StudentCourseID)
-
-========================================================================
-Table: dbo.AuditLogs
-Primary Key: AuditID
-Foreign keys:
-  UserID -> Users.UserID (FK__AuditLogs__UserI__3BFFE745; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-Columns:
-  AuditID                  bigint               PK, IDENTITY, NOT NULL
-  UserID                   int                  NULL, FK -> Users.UserID
-  TableName                nvarchar(128)        NOT NULL
-  RecordID                 nvarchar(50)         NOT NULL
-  Action                   nvarchar(10)         NOT NULL
-  Details                  nvarchar(max)        NULL
-  CreatedAt                datetime2(0)         NOT NULL, DEFAULT (sysutcdatetime())
-Indexes:
-  PK PK__AuditLog__A17F23B8112C6B50 (AuditID)
-
-========================================================================
-Table: dbo.BookCopies
-Primary Key: CopyID
-Unique constraints:
-  UQ__BookCopi__177800D30B32DE5A (Barcode)
-Foreign keys:
-  BookID -> Books.BookID (FK__BookCopie__BookI__43A1090D; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-  CampusID -> Campuses.CampusID (FK__BookCopie__Campu__44952D46; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  academic_year_id -> academic_years.id (FK__classes__academi__1F98B2C1; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  campus_id -> campuses.id (FK__classes__campus___1DB06A4F; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  class_teacher_id -> staff.id (FK__classes__class_t__1EA48E88; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
 Referenced by:
-  BookLoans.CopyID (FK__BookLoans__CopyI__477199F1)
+  attendance.class_id (FK__attendanc__class__40058253)
+  enrollments.class_id (FK__enrollmen__class__2FCF1A8A)
+  subjects.class_id (FK__subjects__class___339FAB6E)
 Columns:
-  CopyID                   int                  PK, IDENTITY, NOT NULL
-  BookID                   int                  NOT NULL, FK -> Books.BookID
-  CampusID                 int                  NOT NULL, FK -> Campuses.CampusID
-  Barcode                  nvarchar(50)         NOT NULL
+  id                       int                  PK, IDENTITY, NOT NULL
+  campus_id                int                  NOT NULL, FK -> campuses.id
+  name                     nvarchar(50)         NOT NULL
+  section                  nvarchar(10)         NOT NULL, DEFAULT ('A')
+  academic_year_id         int                  NOT NULL, FK -> academic_years.id
+  class_teacher_id         int                  NULL, FK -> staff.id
 Indexes:
-  PK PK__BookCopi__C26CCCE5AF4779B1 (CopyID)
-  UNIQUE UQ__BookCopi__177800D30B32DE5A (Barcode)
+  PK PK__classes__3213E83FA90BCD63 (id)
+  UNIQUE UQ__classes__B68DBCB7BEEC89D4 (campus_id, name, section, academic_year_id)
 
 ========================================================================
-Table: dbo.BookLoans
-Primary Key: LoanID
+Table: dbo.enrollments
+Primary Key: id
+Unique constraints:
+  UQ__enrollme__55EC4103BB383851 (student_id, class_id)
 Foreign keys:
-  CopyID -> BookCopies.CopyID (FK__BookLoans__CopyI__477199F1; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-  PersonID -> Persons.PersonID (FK__BookLoans__Perso__4865BE2A; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  class_id -> classes.id (FK__enrollmen__class__2FCF1A8A; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  student_id -> students.id (FK__enrollmen__stude__2EDAF651; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
 Columns:
-  LoanID                   int                  PK, IDENTITY, NOT NULL
-  CopyID                   int                  NOT NULL, FK -> BookCopies.CopyID
-  PersonID                 int                  NOT NULL, FK -> Persons.PersonID
-  IssueDate                date                 NOT NULL
-  DueDate                  date                 NOT NULL
-  ReturnDate               date                 NULL
-  FineAmount               decimal(10,2)        NOT NULL, DEFAULT ((0))
+  id                       int                  PK, IDENTITY, NOT NULL
+  student_id               int                  NOT NULL, FK -> students.id
+  class_id                 int                  NOT NULL, FK -> classes.id
+  roll_no                  nvarchar(20)         NULL
+  start_date               date                 NOT NULL
+  end_date                 date                 NULL
+  status                   nvarchar(20)         NOT NULL, DEFAULT ('studying')
+  remarks                  nvarchar(255)        NULL
 Indexes:
-  PK PK__BookLoan__4F5AD43734E75C6A (LoanID)
-  UNIQUE UX_BookLoans_Open (CopyID)
+  PK PK__enrollme__3213E83F0F1A1BB5 (id)
+  UNIQUE UQ__enrollme__55EC4103BB383851 (student_id, class_id)
+  UNIQUE ux_studying (student_id) WHERE ([status]='studying')
 
 ========================================================================
-Table: dbo.Books
-Primary Key: BookID
+Table: dbo.exam_subjects
+Primary Key: id
+Unique constraints:
+  UQ__exam_sub__898C348EBB6F2E34 (exam_id, subject_id)
+Foreign keys:
+  exam_id -> exams.id (FK__exam_subj__exam___4A8310C6; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  subject_id -> subjects.id (FK__exam_subj__subje__4B7734FF; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
 Referenced by:
-  BookCopies.BookID (FK__BookCopie__BookI__43A1090D)
+  results.exam_subject_id (FK__results__exam_su__5224328E)
 Columns:
-  BookID                   int                  PK, IDENTITY, NOT NULL
-  ISBN                     nvarchar(20)         NULL
-  Title                    nvarchar(250)        NOT NULL
-  Author                   nvarchar(200)        NULL
-  Publisher                nvarchar(200)        NULL
+  id                       int                  PK, IDENTITY, NOT NULL
+  exam_id                  int                  NOT NULL, FK -> exams.id
+  subject_id               int                  NOT NULL, FK -> subjects.id
+  exam_date                date                 NULL
+  total_marks              decimal(6,2)         NOT NULL
+  passing_marks            decimal(6,2)         NOT NULL
 Indexes:
-  PK PK__Books__3DE0C2271B5C335E (BookID)
+  PK PK__exam_sub__3213E83FB95EBF15 (id)
+  UNIQUE UQ__exam_sub__898C348EBB6F2E34 (exam_id, subject_id)
 
 ========================================================================
-Table: dbo.Campuses
-Primary Key: CampusID
-Unique constraints:
-  UQ__Campuses__EAC1E1034BB143DC (InstitutionID, Name)
+Table: dbo.exams
+Primary Key: id
 Foreign keys:
-  InstitutionID -> Institutions.InstitutionID (FK__Campuses__Instit__5441852A; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  academic_year_id -> academic_years.id (FK__exams__academic___44CA3770; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  campus_id -> campuses.id (FK__exams__campus_id__43D61337; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
 Referenced by:
-  BookCopies.CampusID (FK__BookCopie__Campu__44952D46)
-  Departments.CampusID (FK__Departmen__Campu__59063A47)
-  Hostels.CampusID (FK__Hostels__CampusI__5C6CB6D7)
-  Notices.CampusID (FK__Notices__CampusI__373B3228)
-  Rooms.CampusID (FK__Rooms__CampusID__5CD6CB2B)
-  Staff.CampusID (FK__Staff__CampusID__7C4F7684)
-  Vehicles.CampusID (FK__Vehicles__Campus__4E1E9780)
+  exam_subjects.exam_id (FK__exam_subj__exam___4A8310C6)
 Columns:
-  CampusID                 int                  PK, IDENTITY, NOT NULL
-  InstitutionID            int                  NOT NULL, FK -> Institutions.InstitutionID
-  Name                     nvarchar(150)        NOT NULL
-  Address                  nvarchar(300)        NULL
-  City                     nvarchar(100)        NULL
-  Phone                    nvarchar(30)         NULL
-  IsActive                 bit                  NOT NULL, DEFAULT ((1))
+  id                       int                  PK, IDENTITY, NOT NULL
+  campus_id                int                  NOT NULL, FK -> campuses.id
+  academic_year_id         int                  NOT NULL, FK -> academic_years.id
+  name                     nvarchar(80)         NOT NULL
+  start_date               date                 NULL
+  end_date                 date                 NULL
 Indexes:
-  PK PK__Campuses__FD598D3673949476 (CampusID)
-  UNIQUE UQ__Campuses__EAC1E1034BB143DC (InstitutionID, Name)
+  PK PK__exams__3213E83F9BEAB53D (id)
 
 ========================================================================
-Table: dbo.ClassSchedules
-Primary Key: ScheduleID
-Foreign keys:
-  OfferingID -> CourseOfferings.OfferingID (FK__ClassSche__Offer__503BEA1C; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-  RoomID -> Rooms.RoomID (FK__ClassSche__RoomI__51300E55; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-Columns:
-  ScheduleID               int                  PK, IDENTITY, NOT NULL
-  OfferingID               int                  NOT NULL, FK -> CourseOfferings.OfferingID
-  RoomID                   int                  NULL, FK -> Rooms.RoomID
-  DayOfWeek                tinyint              NOT NULL
-  StartTime                time(0)              NOT NULL
-  EndTime                  time(0)              NOT NULL
-Indexes:
-  PK PK__ClassSch__9C8A5B699D411A97 (ScheduleID)
-
-========================================================================
-Table: dbo.CourseOfferings
-Primary Key: OfferingID
+Table: dbo.fees
+Primary Key: id
 Unique constraints:
-  UQ__CourseOf__BE181654E9A76898 (TermID, CourseID, SectionID)
+  UQ__fees__C8CAD7174F78FC3E (student_id, academic_year_id, title)
 Foreign keys:
-  CourseID -> Courses.CourseID (FK__CourseOff__Cours__3587F3E0; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-  SectionID -> Sections.SectionID (FK__CourseOff__Secti__367C1819; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-  TeacherID -> Staff.StaffID (FK__CourseOff__Teach__37703C52; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-  TermID -> Terms.TermID (FK__CourseOff__TermI__3493CFA7; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  academic_year_id -> academic_years.id (FK__fees__academic_y__5AB9788F; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  student_id -> students.id (FK__fees__student_id__59C55456; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
 Referenced by:
-  Assignments.OfferingID (FK__Assignmen__Offer__04AFB25B)
-  ClassSchedules.OfferingID (FK__ClassSche__Offer__503BEA1C)
-  ExamSchedules.OfferingID (FK__ExamSched__Offer__7755B73D)
-  StudentCourses.OfferingID (FK__StudentCo__Offer__4C6B5938)
+  payments.fee_id (FK__payments__fee_id__625A9A57)
 Columns:
-  OfferingID               int                  PK, IDENTITY, NOT NULL
-  TermID                   int                  NOT NULL, FK -> Terms.TermID
-  CourseID                 int                  NOT NULL, FK -> Courses.CourseID
-  SectionID                int                  NOT NULL, FK -> Sections.SectionID
-  TeacherID                int                  NULL, FK -> Staff.StaffID
+  id                       bigint               PK, IDENTITY, NOT NULL
+  student_id               int                  NOT NULL, FK -> students.id
+  academic_year_id         int                  NOT NULL, FK -> academic_years.id
+  title                    nvarchar(100)        NOT NULL
+  amount                   decimal(10,2)        NOT NULL
+  discount                 decimal(10,2)        NOT NULL, DEFAULT ((0))
+  fine                     decimal(10,2)        NOT NULL, DEFAULT ((0))
+  due_date                 date                 NOT NULL
 Indexes:
-  PK PK__CourseOf__3500D7CDE96E8374 (OfferingID)
-  UNIQUE UQ__CourseOf__BE181654E9A76898 (TermID, CourseID, SectionID)
+  PK PK__fees__3213E83F734D0417 (id)
+  UNIQUE UQ__fees__C8CAD7174F78FC3E (student_id, academic_year_id, title)
 
 ========================================================================
-Table: dbo.Courses
-Primary Key: CourseID
-Unique constraints:
-  UQ__Courses__F7D37CE607458477 (InstitutionID, Code)
-Foreign keys:
-  InstitutionID -> Institutions.InstitutionID (FK__Courses__Institu__25518C17; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+Table: dbo.institutes
+Primary Key: id
 Referenced by:
-  CourseOfferings.CourseID (FK__CourseOff__Cours__3587F3E0)
-  ProgramCourses.CourseID (FK__ProgramCo__Cours__2A164134)
+  campuses.institute_id (FK__campuses__instit__76969D2E)
 Columns:
-  CourseID                 int                  PK, IDENTITY, NOT NULL
-  InstitutionID            int                  NOT NULL, FK -> Institutions.InstitutionID
-  Code                     nvarchar(20)         NOT NULL
-  Title                    nvarchar(150)        NOT NULL
-  CreditHours              decimal(4,1)         NULL
+  id                       int                  PK, IDENTITY, NOT NULL
+  name                     nvarchar(150)        NOT NULL
+  type                     nvarchar(20)         NOT NULL
+  registration_no          nvarchar(50)         NULL
+  phone                    nvarchar(20)         NULL
+  email                    nvarchar(120)        NULL
+  is_active                bit                  NOT NULL, DEFAULT ((1))
+  created_at               datetime2(0)         NOT NULL, DEFAULT (sysutcdatetime())
 Indexes:
-  PK PK__Courses__C92D7187D13BA60F (CourseID)
-  UNIQUE UQ__Courses__F7D37CE607458477 (InstitutionID, Code)
+  PK PK__institut__3213E83FF33AE080 (id)
 
 ========================================================================
-Table: dbo.Departments
-Primary Key: DepartmentID
+Table: dbo.modules
+Primary Key: id
 Unique constraints:
-  UQ__Departme__9A6ED5785845E141 (CampusID, Name)
-Foreign keys:
-  CampusID -> Campuses.CampusID (FK__Departmen__Campu__59063A47; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  UQ__modules__357D4CF9DE8BF3A8 (code)
 Referenced by:
-  Programs.DepartmentID (FK__Programs__Depart__1DB06A4F)
-  Staff.DepartmentID (FK__Staff__Departmen__7D439ABD)
+  campus_modules.module_id (FK__campus_mo__modul__0E6E26BF)
+  user_modules.module_id (FK__user_modu__modul__123EB7A3)
 Columns:
-  DepartmentID             int                  PK, IDENTITY, NOT NULL
-  CampusID                 int                  NOT NULL, FK -> Campuses.CampusID
-  Name                     nvarchar(150)        NOT NULL
+  id                       int                  PK, IDENTITY, NOT NULL
+  code                     nvarchar(40)         NOT NULL
+  name                     nvarchar(80)         NOT NULL
+  is_core                  bit                  NOT NULL, DEFAULT ((0))
 Indexes:
-  PK PK__Departme__B2079BCD8B82A087 (DepartmentID)
-  UNIQUE UQ__Departme__9A6ED5785845E141 (CampusID, Name)
+  PK PK__modules__3213E83FFD4A606B (id)
+  UNIQUE UQ__modules__357D4CF9DE8BF3A8 (code)
 
 ========================================================================
-Table: dbo.Enrollments
-Primary Key: EnrollmentID
-Unique constraints:
-  UQ__Enrollme__0ACBDAF158F90A9F (StudentID, SectionID)
+Table: dbo.payments
+Primary Key: id
 Foreign keys:
-  SectionID -> Sections.SectionID (FK__Enrollmen__Secti__44CA3770; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-  StudentID -> Students.StudentID (FK__Enrollmen__Stude__43D61337; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  fee_id -> fees.id (FK__payments__fee_id__625A9A57; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  received_by -> users.id (FK__payments__receiv__634EBE90; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  reversed_by -> users.id (FK__payments__revers__6166761E; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+Columns:
+  id                       bigint               PK, IDENTITY, NOT NULL
+  fee_id                   bigint               NOT NULL, FK -> fees.id
+  amount                   decimal(10,2)        NOT NULL
+  paid_date                date                 NOT NULL
+  payment_method           nvarchar(20)         NOT NULL
+  received_by              int                  NULL, FK -> users.id
+  status                   nvarchar(20)         NOT NULL, DEFAULT ('received')
+  reversed_at              datetime2(0)         NULL
+  reversed_by              int                  NULL, FK -> users.id
+  reversal_reason          nvarchar(200)        NULL
+Indexes:
+  PK PK__payments__3213E83FF53B256D (id)
+
+========================================================================
+Table: dbo.results
+Primary Key: id
+Unique constraints:
+  UQ__results__57ED1DC8CBC51351 (exam_subject_id, student_id)
+Foreign keys:
+  exam_subject_id -> exam_subjects.id (FK__results__exam_su__5224328E; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  student_id -> students.id (FK__results__student__531856C7; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+Columns:
+  id                       bigint               PK, IDENTITY, NOT NULL
+  exam_subject_id          int                  NOT NULL, FK -> exam_subjects.id
+  student_id               int                  NOT NULL, FK -> students.id
+  obtained_marks           decimal(6,2)         NULL
+  remarks                  nvarchar(150)        NULL
+  is_absent                bit                  NOT NULL, DEFAULT ((0))
+Indexes:
+  PK PK__results__3213E83FD16B3FF6 (id)
+  UNIQUE UQ__results__57ED1DC8CBC51351 (exam_subject_id, student_id)
+
+========================================================================
+Table: dbo.staff
+Primary Key: id
+Unique constraints:
+  UQ__staff__ADCA721CF9EF5FB3 (campus_id, employee_no)
+Foreign keys:
+  campus_id -> campuses.id (FK__staff__campus_id__04E4BC85; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  user_id -> users.id (FK__staff__user_id__05D8E0BE; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
 Referenced by:
-  FeeInvoices.EnrollmentID (FK__FeeInvoic__Enrol__1B9317B3)
-  StudentCourses.EnrollmentID (FK__StudentCo__Enrol__4B7734FF)
+  classes.class_teacher_id (FK__classes__class_t__1EA48E88)
+  subjects.teacher_id (FK__subjects__teache__3493CFA7)
 Columns:
-  EnrollmentID             int                  PK, IDENTITY, NOT NULL
-  StudentID                int                  NOT NULL, FK -> Students.StudentID
-  SectionID                int                  NOT NULL, FK -> Sections.SectionID
-  RollNo                   nvarchar(30)         NULL
-  EnrollDate               date                 NOT NULL, DEFAULT (CONVERT([date],getdate()))
-  Status                   nvarchar(20)         NOT NULL, DEFAULT (N'Enrolled')
+  id                       int                  PK, IDENTITY, NOT NULL
+  campus_id                int                  NOT NULL, FK -> campuses.id
+  user_id                  int                  NULL, FK -> users.id
+  employee_no              nvarchar(30)         NOT NULL
+  full_name                nvarchar(100)        NOT NULL
+  designation              nvarchar(60)         NOT NULL
+  gender                   nvarchar(20)         NULL
+  date_of_birth            date                 NULL
+  cnic                     nvarchar(15)         NULL
+  phone                    nvarchar(20)         NULL
+  address                  nvarchar(255)        NULL
+  qualification            nvarchar(100)        NULL
+  joining_date             date                 NULL
+  leaving_date             date                 NULL
+  salary                   decimal(10,2)        NULL
+  is_active                bit                  NOT NULL, DEFAULT ((1))
 Indexes:
-  PK PK__Enrollme__7F6877FB6A5308DB (EnrollmentID)
-  UNIQUE UQ__Enrollme__0ACBDAF158F90A9F (StudentID, SectionID)
+  PK PK__staff__3213E83F705D2BBD (id)
+  UNIQUE UQ__staff__ADCA721CF9EF5FB3 (campus_id, employee_no)
+  UNIQUE ux_staff_user (user_id) WHERE ([user_id] IS NOT NULL)
 
 ========================================================================
-Table: dbo.ExamResults
-Primary Key: ResultID
+Table: dbo.students
+Primary Key: id
 Unique constraints:
-  UQ__ExamResu__E7D910181B28BF94 (ExamScheduleID, StudentCourseID)
+  UQ__students__824161A01A78C942 (campus_id, admission_no)
 Foreign keys:
-  ExamScheduleID -> ExamSchedules.ExamScheduleID (FK__ExamResul__ExamS__7EF6D905; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-  StudentCourseID -> StudentCourses.StudentCourseID (FK__ExamResul__Stude__7FEAFD3E; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-Columns:
-  ResultID                 int                  PK, IDENTITY, NOT NULL
-  ExamScheduleID           int                  NOT NULL, FK -> ExamSchedules.ExamScheduleID
-  StudentCourseID          int                  NOT NULL, FK -> StudentCourses.StudentCourseID
-  ObtainedMarks            decimal(6,2)         NULL
-  IsAbsent                 bit                  NOT NULL, DEFAULT ((0))
-Indexes:
-  PK PK__ExamResu__97690228A8C1888E (ResultID)
-  UNIQUE UQ__ExamResu__E7D910181B28BF94 (ExamScheduleID, StudentCourseID)
-
-========================================================================
-Table: dbo.Exams
-Primary Key: ExamID
-Unique constraints:
-  UQ__Exams__263D760B6FDCD959 (TermID, Name)
-Foreign keys:
-  GradingScaleID -> GradingScales.GradingScaleID (FK__Exams__GradingSc__72910220; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-  TermID -> Terms.TermID (FK__Exams__TermID__719CDDE7; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  campus_id -> campuses.id (FK__students__campus__2739D489; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  parent_user_id -> users.id (FK__students__parent__29221CFB; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  user_id -> users.id (FK__students__user_i__282DF8C2; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
 Referenced by:
-  ExamSchedules.ExamID (FK__ExamSched__ExamI__76619304)
+  attendance.student_id (FK__attendanc__stude__3F115E1A)
+  enrollments.student_id (FK__enrollmen__stude__2EDAF651)
+  fees.student_id (FK__fees__student_id__59C55456)
+  results.student_id (FK__results__student__531856C7)
 Columns:
-  ExamID                   int                  PK, IDENTITY, NOT NULL
-  TermID                   int                  NOT NULL, FK -> Terms.TermID
-  GradingScaleID           int                  NULL, FK -> GradingScales.GradingScaleID
-  Name                     nvarchar(100)        NOT NULL
+  id                       int                  PK, IDENTITY, NOT NULL
+  campus_id                int                  NOT NULL, FK -> campuses.id
+  user_id                  int                  NULL, FK -> users.id
+  parent_user_id           int                  NULL, FK -> users.id
+  admission_no             nvarchar(30)         NOT NULL
+  first_name               nvarchar(60)         NOT NULL
+  last_name                nvarchar(60)         NULL
+  gender                   nvarchar(20)         NULL
+  date_of_birth            date                 NULL
+  b_form_cnic              nvarchar(15)         NULL
+  blood_group              nvarchar(5)          NULL
+  religion                 nvarchar(40)         NULL
+  nationality              nvarchar(40)         NULL, DEFAULT ('Pakistani')
+  photo_path               nvarchar(255)        NULL
+  phone                    nvarchar(20)         NULL
+  email                    nvarchar(120)        NULL
+  current_address          nvarchar(255)        NULL
+  permanent_address        nvarchar(255)        NULL
+  city                     nvarchar(80)         NULL
+  father_name              nvarchar(100)        NULL
+  father_cnic              nvarchar(15)         NULL
+  father_phone             nvarchar(20)         NULL
+  father_occupation        nvarchar(80)         NULL
+  mother_name              nvarchar(100)        NULL
+  mother_phone             nvarchar(20)         NULL
+  guardian_name            nvarchar(100)        NULL
+  guardian_relation        nvarchar(40)         NULL
+  guardian_phone           nvarchar(20)         NULL
+  emergency_contact        nvarchar(20)         NULL
+  medical_notes            nvarchar(max)        NULL
+  previous_school          nvarchar(150)        NULL
+  admission_date           date                 NOT NULL
+  leaving_date             date                 NULL
+  status                   nvarchar(20)         NOT NULL, DEFAULT ('active')
 Indexes:
-  PK PK__Exams__297521A7493AE460 (ExamID)
-  UNIQUE UQ__Exams__263D760B6FDCD959 (TermID, Name)
+  PK PK__students__3213E83F6E468295 (id)
+  UNIQUE UQ__students__824161A01A78C942 (campus_id, admission_no)
+  UNIQUE ux_students_user (user_id) WHERE ([user_id] IS NOT NULL)
 
 ========================================================================
-Table: dbo.ExamSchedules
-Primary Key: ExamScheduleID
+Table: dbo.subjects
+Primary Key: id
 Unique constraints:
-  UQ__ExamSche__EA252CDA6B3CF86C (ExamID, OfferingID)
+  UQ__subjects__4ADA6B76830A0787 (class_id, name)
 Foreign keys:
-  ExamID -> Exams.ExamID (FK__ExamSched__ExamI__76619304; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-  OfferingID -> CourseOfferings.OfferingID (FK__ExamSched__Offer__7755B73D; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-  RoomID -> Rooms.RoomID (FK__ExamSched__RoomI__7849DB76; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  class_id -> classes.id (FK__subjects__class___339FAB6E; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  teacher_id -> staff.id (FK__subjects__teache__3493CFA7; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
 Referenced by:
-  ExamResults.ExamScheduleID (FK__ExamResul__ExamS__7EF6D905)
+  exam_subjects.subject_id (FK__exam_subj__subje__4B7734FF)
+  timetable.subject_id (FK__timetable__subje__3A4CA8FD)
 Columns:
-  ExamScheduleID           int                  PK, IDENTITY, NOT NULL
-  ExamID                   int                  NOT NULL, FK -> Exams.ExamID
-  OfferingID               int                  NOT NULL, FK -> CourseOfferings.OfferingID
-  RoomID                   int                  NULL, FK -> Rooms.RoomID
-  ExamDateTime             datetime2(0)         NOT NULL
-  TotalMarks               decimal(6,2)         NOT NULL
-  PassingMarks             decimal(6,2)         NOT NULL
+  id                       int                  PK, IDENTITY, NOT NULL
+  class_id                 int                  NOT NULL, FK -> classes.id
+  teacher_id               int                  NULL, FK -> staff.id
+  name                     nvarchar(80)         NOT NULL
+  code                     nvarchar(20)         NULL
 Indexes:
-  PK PK__ExamSche__D03AF2E267AB2C3B (ExamScheduleID)
-  UNIQUE UQ__ExamSche__EA252CDA6B3CF86C (ExamID, OfferingID)
+  PK PK__subjects__3213E83FD6381954 (id)
+  UNIQUE UQ__subjects__4ADA6B76830A0787 (class_id, name)
 
 ========================================================================
-Table: dbo.FeeInvoiceItems
-Primary Key: InvoiceItemID
-Foreign keys:
-  FeeTypeID -> FeeTypes.FeeTypeID (FK__FeeInvoic__FeeTy__2334397B; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-  InvoiceID -> FeeInvoices.InvoiceID (FK__FeeInvoic__Invoi__22401542; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-Columns:
-  InvoiceItemID            int                  PK, IDENTITY, NOT NULL
-  InvoiceID                int                  NOT NULL, FK -> FeeInvoices.InvoiceID
-  FeeTypeID                int                  NOT NULL, FK -> FeeTypes.FeeTypeID
-  Amount                   decimal(12,2)        NOT NULL
-  Discount                 decimal(12,2)        NOT NULL, DEFAULT ((0))
-Indexes:
-  PK PK__FeeInvoi__478FE0FC5BC734E1 (InvoiceItemID)
-
-========================================================================
-Table: dbo.FeeInvoices
-Primary Key: InvoiceID
+Table: dbo.sysdiagrams
+Primary Key: diagram_id
 Unique constraints:
-  UQ__FeeInvoi__D796B2275D23AC6A (InvoiceNo)
+  UK_principal_name (principal_id, name)
+Columns:
+  name                     nvarchar(128)        NOT NULL
+  principal_id             int                  NOT NULL
+  diagram_id               int                  PK, IDENTITY, NOT NULL
+  version                  int                  NULL
+  definition               varbinary(max)       NULL
+Indexes:
+  PK PK__sysdiagr__C2B05B61F726298D (diagram_id)
+  UNIQUE UK_principal_name (principal_id, name)
+
+========================================================================
+Table: dbo.timetable
+Primary Key: id
+Unique constraints:
+  UQ__timetabl__C34B0DB0050C4681 (subject_id, day_of_week, start_time)
 Foreign keys:
-  EnrollmentID -> Enrollments.EnrollmentID (FK__FeeInvoic__Enrol__1B9317B3; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  subject_id -> subjects.id (FK__timetable__subje__3A4CA8FD; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+Columns:
+  id                       int                  PK, IDENTITY, NOT NULL
+  subject_id               int                  NOT NULL, FK -> subjects.id
+  day_of_week              nvarchar(20)         NOT NULL
+  start_time               time(7)              NOT NULL
+  end_time                 time(7)              NOT NULL
+  room                     nvarchar(30)         NULL
+Indexes:
+  PK PK__timetabl__3213E83FEB0AC011 (id)
+  UNIQUE UQ__timetabl__C34B0DB0050C4681 (subject_id, day_of_week, start_time)
+
+========================================================================
+Table: dbo.user_modules
+Primary Key: user_id, module_id
+Foreign keys:
+  module_id -> modules.id (FK__user_modu__modul__123EB7A3; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+  user_id -> users.id (FK__user_modu__user___114A936A; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
+Columns:
+  user_id                  int                  PK, NOT NULL, FK -> users.id
+  module_id                int                  PK, NOT NULL, FK -> modules.id
+Indexes:
+  PK PK__user_mod__981CE76AC613BB75 (user_id, module_id)
+
+========================================================================
+Table: dbo.users
+Primary Key: id
+Unique constraints:
+  UQ__users__F3DBC5722CB4C674 (username)
+Foreign keys:
+  campus_id -> campuses.id (FK__users__campus_id__7F2BE32F; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
 Referenced by:
-  FeeInvoiceItems.InvoiceID (FK__FeeInvoic__Invoi__22401542)
-  Payments.InvoiceID (FK__Payments__Invoic__28ED12D1)
+  attendance.marked_by (FK__attendanc__marke__40F9A68C)
+  payments.received_by (FK__payments__receiv__634EBE90)
+  payments.reversed_by (FK__payments__revers__6166761E)
+  staff.user_id (FK__staff__user_id__05D8E0BE)
+  students.parent_user_id (FK__students__parent__29221CFB)
+  students.user_id (FK__students__user_i__282DF8C2)
+  user_modules.user_id (FK__user_modu__user___114A936A)
 Columns:
-  InvoiceID                int                  PK, IDENTITY, NOT NULL
-  EnrollmentID             int                  NOT NULL, FK -> Enrollments.EnrollmentID
-  InvoiceNo                nvarchar(30)         NOT NULL
-  IssueDate                date                 NOT NULL, DEFAULT (CONVERT([date],getdate()))
-  DueDate                  date                 NOT NULL
-  Status                   nvarchar(20)         NOT NULL, DEFAULT (N'Unpaid')
+  id                       int                  PK, IDENTITY, NOT NULL
+  campus_id                int                  NULL, FK -> campuses.id
+  username                 nvarchar(50)         NOT NULL
+  password_hash            nvarchar(255)        NOT NULL
+  email                    nvarchar(120)        NULL
+  role                     nvarchar(20)         NOT NULL
+  is_active                bit                  NOT NULL, DEFAULT ((1))
+  last_login               datetime2(0)         NULL
+  failed_login_count       int                  NOT NULL, DEFAULT ((0))
+  locked_until             datetime2(0)         NULL
+  must_change_password     bit                  NOT NULL, DEFAULT ((1))
+  reset_token_hash         nvarchar(255)        NULL
+  reset_expires_at         datetime2(0)         NULL
 Indexes:
-  PK PK__FeeInvoi__D796AAD517B58D7E (InvoiceID)
-  UNIQUE UQ__FeeInvoi__D796B2275D23AC6A (InvoiceNo)
+  PK PK__users__3213E83FCA2D2ABD (id)
+  UNIQUE UQ__users__F3DBC5722CB4C674 (username)
 
-========================================================================
-Table: dbo.FeeStructures
-Primary Key: FeeStructureID
-Unique constraints:
-  UQ__FeeStruc__38B9E714ACB4EE60 (SessionID, LevelID, FeeTypeID)
-Foreign keys:
-  FeeTypeID -> FeeTypes.FeeTypeID (FK__FeeStruct__FeeTy__15DA3E5D; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-  LevelID -> ProgramLevels.LevelID (FK__FeeStruct__Level__14E61A24; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-  SessionID -> AcademicSessions.SessionID (FK__FeeStruct__Sessi__13F1F5EB; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-Columns:
-  FeeStructureID           int                  PK, IDENTITY, NOT NULL
-  SessionID                int                  NOT NULL, FK -> AcademicSessions.SessionID
-  LevelID                  int                  NOT NULL, FK -> ProgramLevels.LevelID
-  FeeTypeID                int                  NOT NULL, FK -> FeeTypes.FeeTypeID
-  Amount                   decimal(12,2)        NOT NULL
-  Frequency                nvarchar(20)         NOT NULL
-Indexes:
-  PK PK__FeeStruc__DDDC2564BF5E6F2A (FeeStructureID)
-  UNIQUE UQ__FeeStruc__38B9E714ACB4EE60 (SessionID, LevelID, FeeTypeID)
-
-========================================================================
-Table: dbo.FeeTypes
-Primary Key: FeeTypeID
-Unique constraints:
-  UQ__FeeTypes__EAC1E103C7052092 (InstitutionID, Name)
-Foreign keys:
-  InstitutionID -> Institutions.InstitutionID (FK__FeeTypes__Instit__10216507; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-Referenced by:
-  FeeInvoiceItems.FeeTypeID (FK__FeeInvoic__FeeTy__2334397B)
-  FeeStructures.FeeTypeID (FK__FeeStruct__FeeTy__15DA3E5D)
-Columns:
-  FeeTypeID                int                  PK, IDENTITY, NOT NULL
-  InstitutionID            int                  NOT NULL, FK -> Institutions.InstitutionID
-  Name                     nvarchar(100)        NOT NULL
-Indexes:
-  PK PK__FeeTypes__D276A580CF8A64D3 (FeeTypeID)
-  UNIQUE UQ__FeeTypes__EAC1E103C7052092 (InstitutionID, Name)
-
-========================================================================
-Table: dbo.GradingScaleDetails
-Primary Key: DetailID
-Unique constraints:
-  UQ__GradingS__781B1E13CBB216A6 (GradingScaleID, Grade)
-Foreign keys:
-  GradingScaleID -> GradingScales.GradingScaleID (FK__GradingSc__Gradi__6CD828CA; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-Columns:
-  DetailID                 int                  PK, IDENTITY, NOT NULL
-  GradingScaleID           int                  NOT NULL, FK -> GradingScales.GradingScaleID
-  Grade                    nvarchar(5)          NOT NULL
-  MinPercent               decimal(5,2)         NOT NULL
-  MaxPercent               decimal(5,2)         NOT NULL
-  GradePoint               decimal(3,2)         NULL
-Indexes:
-  PK PK__GradingS__135C314DE4F2D8A2 (DetailID)
-  UNIQUE UQ__GradingS__781B1E13CBB216A6 (GradingScaleID, Grade)
-
-========================================================================
-Table: dbo.GradingScales
-Primary Key: GradingScaleID
-Unique constraints:
-  UQ__GradingS__EAC1E103396C6C87 (InstitutionID, Name)
-Foreign keys:
-  InstitutionID -> Institutions.InstitutionID (FK__GradingSc__Insti__690797E6; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-Referenced by:
-  Exams.GradingScaleID (FK__Exams__GradingSc__72910220)
-  GradingScaleDetails.GradingScaleID (FK__GradingSc__Gradi__6CD828CA)
-Columns:
-  GradingScaleID           int                  PK, IDENTITY, NOT NULL
-  InstitutionID            int                  NOT NULL, FK -> Institutions.InstitutionID
-  Name                     nvarchar(100)        NOT NULL
-Indexes:
-  PK PK__GradingS__D5EBB3A52CDD0C9F (GradingScaleID)
-  UNIQUE UQ__GradingS__EAC1E103396C6C87 (InstitutionID, Name)
-
-========================================================================
-Table: dbo.Guardians
-Primary Key: GuardianID
-Unique constraints:
-  UQ__Guardian__AA2FFB842F1D6BF6 (PersonID)
-Foreign keys:
-  PersonID -> Persons.PersonID (FK__Guardians__Perso__0B91BA14; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-Referenced by:
-  StudentGuardians.GuardianID (FK__StudentGu__Guard__0F624AF8)
-Columns:
-  GuardianID               int                  PK, IDENTITY, NOT NULL
-  PersonID                 int                  NOT NULL, FK -> Persons.PersonID
-  Occupation               nvarchar(100)        NULL
-Indexes:
-  PK PK__Guardian__0A5E1B7B53F1DB4D (GuardianID)
-  UNIQUE UQ__Guardian__AA2FFB842F1D6BF6 (PersonID)
-
-========================================================================
-Table: dbo.HostelAllocations
-Primary Key: AllocationID
-Foreign keys:
-  HostelID -> Hostels.HostelID (FK__HostelAll__Hoste__5F492382; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-  StudentID -> Students.StudentID (FK__HostelAll__Stude__603D47BB; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-Columns:
-  AllocationID             int                  PK, IDENTITY, NOT NULL
-  HostelID                 int                  NOT NULL, FK -> Hostels.HostelID
-  StudentID                int                  NOT NULL, FK -> Students.StudentID
-  RoomNo                   nvarchar(30)         NOT NULL
-  BedNo                    nvarchar(10)         NOT NULL
-  StartDate                date                 NOT NULL
-  EndDate                  date                 NULL
-Indexes:
-  PK PK__HostelAl__B3C6D6AB98BF7EBD (AllocationID)
-  UNIQUE UX_Hostel_Bed (HostelID, RoomNo, BedNo)
-
-========================================================================
-Table: dbo.Hostels
-Primary Key: HostelID
-Unique constraints:
-  UQ__Hostels__9A6ED57810367DBF (CampusID, Name)
-Foreign keys:
-  CampusID -> Campuses.CampusID (FK__Hostels__CampusI__5C6CB6D7; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-Referenced by:
-  HostelAllocations.HostelID (FK__HostelAll__Hoste__5F492382)
-Columns:
-  HostelID                 int                  PK, IDENTITY, NOT NULL
-  CampusID                 int                  NOT NULL, FK -> Campuses.CampusID
-  Name                     nvarchar(150)        NOT NULL
-Indexes:
-  PK PK__Hostels__677EEBC8F0273599 (HostelID)
-  UNIQUE UQ__Hostels__9A6ED57810367DBF (CampusID, Name)
-
-========================================================================
-Table: dbo.Institutions
-Primary Key: InstitutionID
-Unique constraints:
-  UQ__Institut__A25C5AA7FE077180 (Code)
-Foreign keys:
-  InstitutionTypeID -> InstitutionTypes.InstitutionTypeID (FK__Instituti__Insti__4D94879B; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-  ParentInstitutionID -> Institutions.InstitutionID (FK__Instituti__Paren__4E88ABD4; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-Referenced by:
-  AcademicSessions.InstitutionID (FK__AcademicS__Insti__14270015)
-  Campuses.InstitutionID (FK__Campuses__Instit__5441852A)
-  Courses.InstitutionID (FK__Courses__Institu__25518C17)
-  FeeTypes.InstitutionID (FK__FeeTypes__Instit__10216507)
-  GradingScales.InstitutionID (FK__GradingSc__Insti__690797E6)
-  Institutions.ParentInstitutionID (FK__Instituti__Paren__4E88ABD4)
-  Notices.InstitutionID (FK__Notices__Institu__36470DEF)
-  Students.InstitutionID (FK__Students__Instit__05D8E0BE)
-  UserRoles.InstitutionID (FK__UserRoles__Insti__72C60C4A)
-Columns:
-  InstitutionID            int                  PK, IDENTITY, NOT NULL
-  InstitutionTypeID        int                  NOT NULL, FK -> InstitutionTypes.InstitutionTypeID
-  ParentInstitutionID      int                  NULL, FK -> Institutions.InstitutionID
-  Code                     nvarchar(20)         NOT NULL
-  Name                     nvarchar(200)        NOT NULL
-  Email                    nvarchar(150)        NULL
-  Phone                    nvarchar(30)         NULL
-  IsActive                 bit                  NOT NULL, DEFAULT ((1))
-  CreatedAt                datetime2(0)         NOT NULL, DEFAULT (sysutcdatetime())
-Indexes:
-  PK PK__Institut__8DF6B94D832093C5 (InstitutionID)
-  UNIQUE UQ__Institut__A25C5AA7FE077180 (Code)
-
-========================================================================
-Table: dbo.InstitutionTypes
-Primary Key: InstitutionTypeID
-Unique constraints:
-  UQ__Institut__D4E7DFA86344C4D8 (TypeName)
-Referenced by:
-  Institutions.InstitutionTypeID (FK__Instituti__Insti__4D94879B)
-Columns:
-  InstitutionTypeID        int                  PK, IDENTITY, NOT NULL
-  TypeName                 nvarchar(50)         NOT NULL
-Indexes:
-  PK PK__Institut__2677D21146C1697B (InstitutionTypeID)
-  UNIQUE UQ__Institut__D4E7DFA86344C4D8 (TypeName)
-
-========================================================================
-Table: dbo.LeaveRequests
-Primary Key: LeaveID
-Foreign keys:
-  ApprovedBy -> Users.UserID (FK__LeaveRequ__Appro__6442E2C9; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-  PersonID -> Persons.PersonID (FK__LeaveRequ__Perso__6166761E; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-Columns:
-  LeaveID                  int                  PK, IDENTITY, NOT NULL
-  PersonID                 int                  NOT NULL, FK -> Persons.PersonID
-  FromDate                 date                 NOT NULL
-  ToDate                   date                 NOT NULL
-  Reason                   nvarchar(500)        NULL
-  Status                   nvarchar(20)         NOT NULL, DEFAULT (N'Pending')
-  ApprovedBy               int                  NULL, FK -> Users.UserID
-Indexes:
-  PK PK__LeaveReq__796DB97926DBB9B3 (LeaveID)
-
-========================================================================
-Table: dbo.Notices
-Primary Key: NoticeID
-Foreign keys:
-  CampusID -> Campuses.CampusID (FK__Notices__CampusI__373B3228; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-  CreatedBy -> Users.UserID (FK__Notices__Created__39237A9A; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-  InstitutionID -> Institutions.InstitutionID (FK__Notices__Institu__36470DEF; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-Columns:
-  NoticeID                 int                  PK, IDENTITY, NOT NULL
-  InstitutionID            int                  NOT NULL, FK -> Institutions.InstitutionID
-  CampusID                 int                  NULL, FK -> Campuses.CampusID
-  Title                    nvarchar(200)        NOT NULL
-  Body                     nvarchar(max)        NOT NULL
-  PublishedAt              datetime2(0)         NOT NULL, DEFAULT (sysutcdatetime())
-  CreatedBy                int                  NOT NULL, FK -> Users.UserID
-Indexes:
-  PK PK__Notices__CE83CB854190F3D4 (NoticeID)
-
-========================================================================
-Table: dbo.Payments
-Primary Key: PaymentID
-Foreign keys:
-  InvoiceID -> FeeInvoices.InvoiceID (FK__Payments__Invoic__28ED12D1; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-  ReceivedBy -> Users.UserID (FK__Payments__Receiv__2CBDA3B5; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-Columns:
-  PaymentID                int                  PK, IDENTITY, NOT NULL
-  InvoiceID                int                  NOT NULL, FK -> FeeInvoices.InvoiceID
-  Amount                   decimal(12,2)        NOT NULL
-  PaymentDate              datetime2(0)         NOT NULL, DEFAULT (sysutcdatetime())
-  Method                   nvarchar(20)         NOT NULL
-  ReferenceNo              nvarchar(100)        NULL
-  ReceivedBy               int                  NULL, FK -> Users.UserID
-Indexes:
-  PK PK__Payments__9B556A586FCE9837 (PaymentID)
-
-========================================================================
-Table: dbo.Payroll
-Primary Key: PayrollID
-Unique constraints:
-  UQ__Payroll__A7C04112C4C9BBC1 (StaffID, PayYear, PayMonth)
-Foreign keys:
-  StaffID -> Staff.StaffID (FK__Payroll__StaffID__308E3499; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-Columns:
-  PayrollID                int                  PK, IDENTITY, NOT NULL
-  StaffID                  int                  NOT NULL, FK -> Staff.StaffID
-  PayYear                  smallint             NOT NULL
-  PayMonth                 tinyint              NOT NULL
-  BasicSalary              decimal(12,2)        NOT NULL
-  Allowances               decimal(12,2)        NOT NULL, DEFAULT ((0))
-  Deductions               decimal(12,2)        NOT NULL, DEFAULT ((0))
-  NetSalary                decimal(14,2)        NULL
-  PaidDate                 date                 NULL
-Indexes:
-  PK PK__Payroll__99DFC692D062F92A (PayrollID)
-  UNIQUE UQ__Payroll__A7C04112C4C9BBC1 (StaffID, PayYear, PayMonth)
-
-========================================================================
-Table: dbo.Permissions
-Primary Key: PermissionID
-Unique constraints:
-  UQ__Permissi__0FFDA357F133D28F (PermissionName)
-Referenced by:
-  RolePermissions.PermissionID (FK__RolePermi__Permi__76969D2E)
-Columns:
-  PermissionID             int                  PK, IDENTITY, NOT NULL
-  PermissionName           nvarchar(100)        NOT NULL
-Indexes:
-  PK PK__Permissi__EFA6FB0FCF97F6F8 (PermissionID)
-  UNIQUE UQ__Permissi__0FFDA357F133D28F (PermissionName)
-
-========================================================================
-Table: dbo.Persons
-Primary Key: PersonID
-Referenced by:
-  Admissions.PersonID (FK__Admission__Perso__3B40CD36)
-  BookLoans.PersonID (FK__BookLoans__Perso__4865BE2A)
-  Guardians.PersonID (FK__Guardians__Perso__0B91BA14)
-  LeaveRequests.PersonID (FK__LeaveRequ__Perso__6166761E)
-  Staff.PersonID (FK__Staff__PersonID__7B5B524B)
-  Students.PersonID (FK__Students__Person__04E4BC85)
-  Users.PersonID (FK__Users__PersonID__6754599E)
-Columns:
-  PersonID                 int                  PK, IDENTITY, NOT NULL
-  FirstName                nvarchar(100)        NOT NULL
-  LastName                 nvarchar(100)        NULL
-  Gender                   char(1)              NULL
-  DateOfBirth              date                 NULL
-  NationalID               nvarchar(30)         NULL
-  Email                    nvarchar(150)        NULL
-  Phone                    nvarchar(30)         NULL
-  Address                  nvarchar(300)        NULL
-  PhotoPath                nvarchar(300)        NULL
-  CreatedAt                datetime2(0)         NOT NULL, DEFAULT (sysutcdatetime())
-Indexes:
-  PK PK__Persons__AA2FFB8544B2E00B (PersonID)
-  UNIQUE UX_Persons_NationalID (NationalID)
-
-========================================================================
-Table: dbo.ProgramCourses
-Primary Key: LevelID, CourseID
-Foreign keys:
-  CourseID -> Courses.CourseID (FK__ProgramCo__Cours__2A164134; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-  LevelID -> ProgramLevels.LevelID (FK__ProgramCo__Level__29221CFB; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-Columns:
-  LevelID                  int                  PK, NOT NULL, FK -> ProgramLevels.LevelID
-  CourseID                 int                  PK, NOT NULL, FK -> Courses.CourseID
-  IsElective               bit                  NOT NULL, DEFAULT ((0))
-Indexes:
-  PK PK__ProgramC__6562EB1EECF22B66 (LevelID, CourseID)
-
-========================================================================
-Table: dbo.ProgramLevels
-Primary Key: LevelID
-Unique constraints:
-  UQ__ProgramL__007F7902B9A04D5B (ProgramID, SortOrder)
-Foreign keys:
-  ProgramID -> Programs.ProgramID (FK__ProgramLe__Progr__2180FB33; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-Referenced by:
-  FeeStructures.LevelID (FK__FeeStruct__Level__14E61A24)
-  ProgramCourses.LevelID (FK__ProgramCo__Level__29221CFB)
-  Sections.LevelID (FK__Sections__LevelI__2FCF1A8A)
-Columns:
-  LevelID                  int                  PK, IDENTITY, NOT NULL
-  ProgramID                int                  NOT NULL, FK -> Programs.ProgramID
-  Name                     nvarchar(50)         NOT NULL
-  SortOrder                int                  NOT NULL
-Indexes:
-  PK PK__ProgramL__09F03C068B2A16C4 (LevelID)
-  UNIQUE UQ__ProgramL__007F7902B9A04D5B (ProgramID, SortOrder)
-
-========================================================================
-Table: dbo.Programs
-Primary Key: ProgramID
-Unique constraints:
-  UQ__Programs__D530C383DA970671 (DepartmentID, Name)
-Foreign keys:
-  DepartmentID -> Departments.DepartmentID (FK__Programs__Depart__1DB06A4F; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-Referenced by:
-  Admissions.ProgramID (FK__Admission__Progr__3C34F16F)
-  ProgramLevels.ProgramID (FK__ProgramLe__Progr__2180FB33)
-Columns:
-  ProgramID                int                  PK, IDENTITY, NOT NULL
-  DepartmentID             int                  NOT NULL, FK -> Departments.DepartmentID
-  Name                     nvarchar(150)        NOT NULL
-Indexes:
-  PK PK__Programs__75256038F2ED4784 (ProgramID)
-  UNIQUE UQ__Programs__D530C383DA970671 (DepartmentID, Name)
-
-========================================================================
-Table: dbo.RolePermissions
-Primary Key: RoleID, PermissionID
-Foreign keys:
-  PermissionID -> Permissions.PermissionID (FK__RolePermi__Permi__76969D2E; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-  RoleID -> Roles.RoleID (FK__RolePermi__RoleI__75A278F5; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-Columns:
-  RoleID                   int                  PK, NOT NULL, FK -> Roles.RoleID
-  PermissionID             int                  PK, NOT NULL, FK -> Permissions.PermissionID
-Indexes:
-  PK PK__RolePerm__6400A18A39914B9E (RoleID, PermissionID)
-
-========================================================================
-Table: dbo.Roles
-Primary Key: RoleID
-Unique constraints:
-  UQ__Roles__8A2B61600B77AFBC (RoleName)
-Referenced by:
-  RolePermissions.RoleID (FK__RolePermi__RoleI__75A278F5)
-  UserRoles.RoleID (FK__UserRoles__RoleI__71D1E811)
-Columns:
-  RoleID                   int                  PK, IDENTITY, NOT NULL
-  RoleName                 nvarchar(50)         NOT NULL
-Indexes:
-  PK PK__Roles__8AFACE3AEA3610EA (RoleID)
-  UNIQUE UQ__Roles__8A2B61600B77AFBC (RoleName)
-
-========================================================================
-Table: dbo.Rooms
-Primary Key: RoomID
-Unique constraints:
-  UQ__Rooms__4E71E82D78396C86 (CampusID, RoomNo)
-Foreign keys:
-  CampusID -> Campuses.CampusID (FK__Rooms__CampusID__5CD6CB2B; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-Referenced by:
-  ClassSchedules.RoomID (FK__ClassSche__RoomI__51300E55)
-  ExamSchedules.RoomID (FK__ExamSched__RoomI__7849DB76)
-Columns:
-  RoomID                   int                  PK, IDENTITY, NOT NULL
-  CampusID                 int                  NOT NULL, FK -> Campuses.CampusID
-  RoomNo                   nvarchar(30)         NOT NULL
-  RoomType                 nvarchar(30)         NOT NULL, DEFAULT (N'Classroom')
-  Capacity                 int                  NULL
-Indexes:
-  PK PK__Rooms__328639193FF6D9CE (RoomID)
-  UNIQUE UQ__Rooms__4E71E82D78396C86 (CampusID, RoomNo)
-
-========================================================================
-Table: dbo.Sections
-Primary Key: SectionID
-Unique constraints:
-  UQ__Sections__4F18E43537243307 (SessionID, LevelID, Name)
-Foreign keys:
-  LevelID -> ProgramLevels.LevelID (FK__Sections__LevelI__2FCF1A8A; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-  SessionID -> AcademicSessions.SessionID (FK__Sections__Sessio__2EDAF651; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-Referenced by:
-  CourseOfferings.SectionID (FK__CourseOff__Secti__367C1819)
-  Enrollments.SectionID (FK__Enrollmen__Secti__44CA3770)
-Columns:
-  SectionID                int                  PK, IDENTITY, NOT NULL
-  SessionID                int                  NOT NULL, FK -> AcademicSessions.SessionID
-  LevelID                  int                  NOT NULL, FK -> ProgramLevels.LevelID
-  Name                     nvarchar(30)         NOT NULL
-  Capacity                 int                  NULL
-Indexes:
-  PK PK__Sections__80EF0892B1D5B9A8 (SectionID)
-  UNIQUE UQ__Sections__4F18E43537243307 (SessionID, LevelID, Name)
-
-========================================================================
-Table: dbo.Staff
-Primary Key: StaffID
-Unique constraints:
-  UQ__Staff__8AF4822C053334CD (CampusID, EmployeeNo)
-  UQ__Staff__D5FA635709D59400 (PersonID, CampusID)
-Foreign keys:
-  CampusID -> Campuses.CampusID (FK__Staff__CampusID__7C4F7684; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-  DepartmentID -> Departments.DepartmentID (FK__Staff__Departmen__7D439ABD; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-  PersonID -> Persons.PersonID (FK__Staff__PersonID__7B5B524B; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-Referenced by:
-  CourseOfferings.TeacherID (FK__CourseOff__Teach__37703C52)
-  Payroll.StaffID (FK__Payroll__StaffID__308E3499)
-  StaffAttendance.StaffID (FK__StaffAtte__Staff__5D95E53A)
-  Vehicles.DriverID (FK__Vehicles__Driver__5006DFF2)
-Columns:
-  StaffID                  int                  PK, IDENTITY, NOT NULL
-  PersonID                 int                  NOT NULL, FK -> Persons.PersonID
-  CampusID                 int                  NOT NULL, FK -> Campuses.CampusID
-  DepartmentID             int                  NULL, FK -> Departments.DepartmentID
-  EmployeeNo               nvarchar(30)         NOT NULL
-  Designation              nvarchar(100)        NOT NULL
-  IsTeacher                bit                  NOT NULL, DEFAULT ((0))
-  JoiningDate              date                 NOT NULL
-  LeavingDate              date                 NULL
-  BasicSalary              decimal(12,2)        NOT NULL, DEFAULT ((0))
-Indexes:
-  PK PK__Staff__96D4AAF7909A6441 (StaffID)
-  UNIQUE UQ__Staff__8AF4822C053334CD (CampusID, EmployeeNo)
-  UNIQUE UQ__Staff__D5FA635709D59400 (PersonID, CampusID)
-
-========================================================================
-Table: dbo.StaffAttendance
-Primary Key: AttendanceID
-Unique constraints:
-  UQ__StaffAtt__9BAE5289E1632E47 (StaffID, AttendanceDate)
-Foreign keys:
-  StaffID -> Staff.StaffID (FK__StaffAtte__Staff__5D95E53A; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-Columns:
-  AttendanceID             bigint               PK, IDENTITY, NOT NULL
-  StaffID                  int                  NOT NULL, FK -> Staff.StaffID
-  AttendanceDate           date                 NOT NULL
-  CheckIn                  time(0)              NULL
-  CheckOut                 time(0)              NULL
-  Status                   char(1)              NOT NULL
-Indexes:
-  PK PK__StaffAtt__8B69263C7E65C2FA (AttendanceID)
-  UNIQUE UQ__StaffAtt__9BAE5289E1632E47 (StaffID, AttendanceDate)
-
-========================================================================
-Table: dbo.StudentAttendance
-Primary Key: AttendanceID
-Unique constraints:
-  UQ__StudentA__B3A1F48587355692 (StudentCourseID, AttendanceDate, PeriodNo)
-Foreign keys:
-  MarkedBy -> Users.UserID (FK__StudentAt__Marke__59C55456; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-  StudentCourseID -> StudentCourses.StudentCourseID (FK__StudentAt__Stude__56E8E7AB; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-Columns:
-  AttendanceID             bigint               PK, IDENTITY, NOT NULL
-  StudentCourseID          int                  NOT NULL, FK -> StudentCourses.StudentCourseID
-  AttendanceDate           date                 NOT NULL
-  PeriodNo                 tinyint              NOT NULL, DEFAULT ((1))
-  Status                   char(1)              NOT NULL
-  MarkedBy                 int                  NULL, FK -> Users.UserID
-Indexes:
-  PK PK__StudentA__8B69263C412CC06E (AttendanceID)
-  UNIQUE UQ__StudentA__B3A1F48587355692 (StudentCourseID, AttendanceDate, PeriodNo)
-
-========================================================================
-Table: dbo.StudentCourses
-Primary Key: StudentCourseID
-Unique constraints:
-  UQ__StudentC__BC387A86A5ADB2B5 (EnrollmentID, OfferingID)
-Foreign keys:
-  EnrollmentID -> Enrollments.EnrollmentID (FK__StudentCo__Enrol__4B7734FF; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-  OfferingID -> CourseOfferings.OfferingID (FK__StudentCo__Offer__4C6B5938; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-Referenced by:
-  AssignmentSubmissions.StudentCourseID (FK__Assignmen__Stude__0A688BB1)
-  ExamResults.StudentCourseID (FK__ExamResul__Stude__7FEAFD3E)
-  StudentAttendance.StudentCourseID (FK__StudentAt__Stude__56E8E7AB)
-Columns:
-  StudentCourseID          int                  PK, IDENTITY, NOT NULL
-  EnrollmentID             int                  NOT NULL, FK -> Enrollments.EnrollmentID
-  OfferingID               int                  NOT NULL, FK -> CourseOfferings.OfferingID
-  FinalMarks               decimal(6,2)         NULL
-  FinalGrade               nvarchar(5)          NULL
-Indexes:
-  PK PK__StudentC__7E3E2FB24BD9F70C (StudentCourseID)
-  UNIQUE UQ__StudentC__BC387A86A5ADB2B5 (EnrollmentID, OfferingID)
-
-========================================================================
-Table: dbo.StudentGuardians
-Primary Key: StudentID, GuardianID
-Foreign keys:
-  GuardianID -> Guardians.GuardianID (FK__StudentGu__Guard__0F624AF8; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-  StudentID -> Students.StudentID (FK__StudentGu__Stude__0E6E26BF; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-Columns:
-  StudentID                int                  PK, NOT NULL, FK -> Students.StudentID
-  GuardianID               int                  PK, NOT NULL, FK -> Guardians.GuardianID
-  Relationship             nvarchar(30)         NOT NULL
-  IsPrimary                bit                  NOT NULL, DEFAULT ((0))
-Indexes:
-  PK PK__StudentG__9260CBCE871B335F (StudentID, GuardianID)
-
-========================================================================
-Table: dbo.Students
-Primary Key: StudentID
-Unique constraints:
-  UQ__Students__62F09010A5EDB589 (PersonID, InstitutionID)
-  UQ__Students__AB19E7481F7DF615 (InstitutionID, RegistrationNo)
-Foreign keys:
-  InstitutionID -> Institutions.InstitutionID (FK__Students__Instit__05D8E0BE; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-  PersonID -> Persons.PersonID (FK__Students__Person__04E4BC85; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-Referenced by:
-  Enrollments.StudentID (FK__Enrollmen__Stude__43D61337)
-  HostelAllocations.StudentID (FK__HostelAll__Stude__603D47BB)
-  StudentGuardians.StudentID (FK__StudentGu__Stude__0E6E26BF)
-  StudentTransport.StudentID (FK__StudentTr__Stude__57A801BA)
-Columns:
-  StudentID                int                  PK, IDENTITY, NOT NULL
-  PersonID                 int                  NOT NULL, FK -> Persons.PersonID
-  InstitutionID            int                  NOT NULL, FK -> Institutions.InstitutionID
-  RegistrationNo           nvarchar(30)         NOT NULL
-  Status                   nvarchar(20)         NOT NULL, DEFAULT (N'Active')
-Indexes:
-  PK PK__Students__32C52A799AF1AD33 (StudentID)
-  UNIQUE UQ__Students__62F09010A5EDB589 (PersonID, InstitutionID)
-  UNIQUE UQ__Students__AB19E7481F7DF615 (InstitutionID, RegistrationNo)
-
-========================================================================
-Table: dbo.StudentTransport
-Primary Key: StudentTransportID
-Foreign keys:
-  RouteID -> TransportRoutes.RouteID (FK__StudentTr__Route__589C25F3; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-  StudentID -> Students.StudentID (FK__StudentTr__Stude__57A801BA; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-Columns:
-  StudentTransportID       int                  PK, IDENTITY, NOT NULL
-  StudentID                int                  NOT NULL, FK -> Students.StudentID
-  RouteID                  int                  NOT NULL, FK -> TransportRoutes.RouteID
-  PickupPoint              nvarchar(200)        NULL
-  StartDate                date                 NOT NULL
-  EndDate                  date                 NULL
-Indexes:
-  PK PK__StudentT__9E43AEE1D2BB221E (StudentTransportID)
-
-========================================================================
-Table: dbo.Terms
-Primary Key: TermID
-Unique constraints:
-  UQ__Terms__AEC3CA3E1180B918 (SessionID, Name)
-Foreign keys:
-  SessionID -> AcademicSessions.SessionID (FK__Terms__SessionID__18EBB532; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-Referenced by:
-  CourseOfferings.TermID (FK__CourseOff__TermI__3493CFA7)
-  Exams.TermID (FK__Exams__TermID__719CDDE7)
-Columns:
-  TermID                   int                  PK, IDENTITY, NOT NULL
-  SessionID                int                  NOT NULL, FK -> AcademicSessions.SessionID
-  Name                     nvarchar(50)         NOT NULL
-  StartDate                date                 NOT NULL
-  EndDate                  date                 NOT NULL
-Indexes:
-  PK PK__Terms__410A2E45C480981A (TermID)
-  UNIQUE UQ__Terms__AEC3CA3E1180B918 (SessionID, Name)
-
-========================================================================
-Table: dbo.TransportRoutes
-Primary Key: RouteID
-Foreign keys:
-  VehicleID -> Vehicles.VehicleID (FK__Transport__Vehic__52E34C9D; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-Referenced by:
-  StudentTransport.RouteID (FK__StudentTr__Route__589C25F3)
-Columns:
-  RouteID                  int                  PK, IDENTITY, NOT NULL
-  VehicleID                int                  NULL, FK -> Vehicles.VehicleID
-  RouteName                nvarchar(150)        NOT NULL
-  MonthlyFee               decimal(10,2)        NOT NULL, DEFAULT ((0))
-Indexes:
-  PK PK__Transpor__80979AAD0D5F8704 (RouteID)
-
-========================================================================
-Table: dbo.UserRoles
-Primary Key: UserID, RoleID, InstitutionID
-Foreign keys:
-  InstitutionID -> Institutions.InstitutionID (FK__UserRoles__Insti__72C60C4A; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-  RoleID -> Roles.RoleID (FK__UserRoles__RoleI__71D1E811; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-  UserID -> Users.UserID (FK__UserRoles__UserI__70DDC3D8; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-Columns:
-  UserID                   int                  PK, NOT NULL, FK -> Users.UserID
-  RoleID                   int                  PK, NOT NULL, FK -> Roles.RoleID
-  InstitutionID            int                  PK, NOT NULL, FK -> Institutions.InstitutionID
-Indexes:
-  PK PK__UserRole__E3AA96F6C9177B06 (UserID, RoleID, InstitutionID)
-
-========================================================================
-Table: dbo.Users
-Primary Key: UserID
-Unique constraints:
-  UQ__Users__AA2FFB842F029B6C (PersonID)
-  UQ__Users__C9F28456F6E7DCD1 (UserName)
-Foreign keys:
-  PersonID -> Persons.PersonID (FK__Users__PersonID__6754599E; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-Referenced by:
-  AuditLogs.UserID (FK__AuditLogs__UserI__3BFFE745)
-  LeaveRequests.ApprovedBy (FK__LeaveRequ__Appro__6442E2C9)
-  Notices.CreatedBy (FK__Notices__Created__39237A9A)
-  Payments.ReceivedBy (FK__Payments__Receiv__2CBDA3B5)
-  StudentAttendance.MarkedBy (FK__StudentAt__Marke__59C55456)
-  UserRoles.UserID (FK__UserRoles__UserI__70DDC3D8)
-Columns:
-  UserID                   int                  PK, IDENTITY, NOT NULL
-  PersonID                 int                  NOT NULL, FK -> Persons.PersonID
-  UserName                 nvarchar(100)        NOT NULL
-  PasswordHash             nvarchar(256)        NOT NULL
-  IsActive                 bit                  NOT NULL, DEFAULT ((1))
-  LastLoginAt              datetime2(0)         NULL
-Indexes:
-  PK PK__Users__1788CCACABB570A7 (UserID)
-  UNIQUE UQ__Users__AA2FFB842F029B6C (PersonID)
-  UNIQUE UQ__Users__C9F28456F6E7DCD1 (UserName)
-
-========================================================================
-Table: dbo.Vehicles
-Primary Key: VehicleID
-Unique constraints:
-  UQ__Vehicles__6EF5E042CF338845 (RegistrationNo)
-Foreign keys:
-  CampusID -> Campuses.CampusID (FK__Vehicles__Campus__4E1E9780; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-  DriverID -> Staff.StaffID (FK__Vehicles__Driver__5006DFF2; ON DELETE NO_ACTION; ON UPDATE NO_ACTION)
-Referenced by:
-  TransportRoutes.VehicleID (FK__Transport__Vehic__52E34C9D)
-Columns:
-  VehicleID                int                  PK, IDENTITY, NOT NULL
-  CampusID                 int                  NOT NULL, FK -> Campuses.CampusID
-  RegistrationNo           nvarchar(30)         NOT NULL
-  Capacity                 int                  NOT NULL
-  DriverID                 int                  NULL, FK -> Staff.StaffID
-Indexes:
-  PK PK__Vehicles__476B54B27477DC20 (VehicleID)
-  UNIQUE UQ__Vehicles__6EF5E042CF338845 (RegistrationNo)
-
-========================================================================
 ========================================================================
 CHECK CONSTRAINTS
-  AcademicSessions.CK__AcademicSessions__151B244E: ([EndDate]>[StartDate])
-  Admissions.CK__Admission__Statu__40058253: ([Status]=N'Rejected' OR [Status]=N'Approved' OR [Status]=N'Pending')
-  Assignments.CK__Assignmen__Total__05A3D694: ([TotalMarks]>(0))
-  AssignmentSubmissions.CK__Assignmen__Obtai__0C50D423: ([ObtainedMarks]>=(0))
-  AuditLogs.CK__AuditLogs__Actio__3CF40B7E: ([Action]=N'Delete' OR [Action]=N'Update' OR [Action]=N'Insert')
-  BookLoans.CK__BookLoans__FineA__4A4E069C: ([FineAmount]>=(0))
-  ClassSchedules.CK__ClassSche__DayOf__5224328E: ([DayOfWeek]>=(1) AND [DayOfWeek]<=(7))
-  ClassSchedules.CK__ClassSchedules__531856C7: ([EndTime]>[StartTime])
-  Courses.CK__Courses__CreditH__2645B050: ([CreditHours]>=(0))
-  Enrollments.CK__Enrollmen__Statu__47A6A41B: ([Status]=N'Withdrawn' OR [Status]=N'Repeated' OR [Status]=N'Promoted' OR [Status]=N'Enrolled')
-  ExamResults.CK__ExamResul__Obtai__00DF2177: ([ObtainedMarks]>=(0))
-  ExamSchedules.CK__ExamSched__Passi__7A3223E8: ([PassingMarks]>=(0))
-  ExamSchedules.CK__ExamSched__Total__793DFFAF: ([TotalMarks]>(0))
-  ExamSchedules.CK__ExamSchedules__7B264821: ([PassingMarks]<=[TotalMarks])
-  FeeInvoiceItems.CK__FeeInvoic__Amoun__24285DB4: ([Amount]>=(0))
-  FeeInvoiceItems.CK__FeeInvoiceItems__2610A626: ([Discount]>=(0) AND [Discount]<=[Amount])
-  FeeInvoices.CK__FeeInvoic__Statu__1E6F845E: ([Status]=N'Cancelled' OR [Status]=N'Paid' OR [Status]=N'Partial' OR [Status]=N'Unpaid')
-  FeeInvoices.CK__FeeInvoices__1F63A897: ([DueDate]>=[IssueDate])
-  FeeStructures.CK__FeeStruct__Amoun__16CE6296: ([Amount]>=(0))
-  FeeStructures.CK__FeeStruct__Frequ__17C286CF: ([Frequency]=N'Annual' OR [Frequency]=N'Term' OR [Frequency]=N'Monthly' OR [Frequency]=N'OneTime')
-  GradingScaleDetails.CK__GradingScaleDeta__6DCC4D03: ([MinPercent]>=(0) AND [MaxPercent]<=(100) AND [MaxPercent]>=[MinPercent])
-  LeaveRequests.CK__LeaveRequ__Statu__634EBE90: ([Status]=N'Rejected' OR [Status]=N'Approved' OR [Status]=N'Pending')
-  LeaveRequests.CK__LeaveRequests__65370702: ([ToDate]>=[FromDate])
-  Payments.CK__Payments__Amount__29E1370A: ([Amount]>(0))
-  Payments.CK__Payments__Method__2BC97F7C: ([Method]=N'Cheque' OR [Method]=N'Online' OR [Method]=N'Card' OR [Method]=N'Bank' OR [Method]=N'Cash')
-  Payroll.CK__Payroll__PayMont__318258D2: ([PayMonth]>=(1) AND [PayMonth]<=(12))
-  Persons.CK__Persons__Gender__619B8048: ([Gender]='O' OR [Gender]='F' OR [Gender]='M')
-  Rooms.CK__Rooms__Capacity__5EBF139D: ([Capacity]>(0))
-  Sections.CK__Sections__Capaci__30C33EC3: ([Capacity]>(0))
-  Staff.CK__Staff__BasicSala__00200768: ([BasicSalary]>=(0))
-  StaffAttendance.CK__StaffAtte__Statu__5E8A0973: ([Status]='E' OR [Status]='L' OR [Status]='A' OR [Status]='P')
-  StudentAttendance.CK__StudentAt__Statu__58D1301D: ([Status]='E' OR [Status]='L' OR [Status]='A' OR [Status]='P')
-  StudentCourses.CK__StudentCo__Final__4D5F7D71: ([FinalMarks]>=(0))
-  Students.CK__Students__Status__07C12930: ([Status]=N'Suspended' OR [Status]=N'Left' OR [Status]=N'Graduated' OR [Status]=N'Active')
-  Terms.CK__Terms__19DFD96B: ([EndDate]>[StartDate])
-  TransportRoutes.CK__Transport__Month__54CB950F: ([MonthlyFee]>=(0))
-  Vehicles.CK__Vehicles__Capaci__4F12BBB9: ([Capacity]>(0))
+  academic_years.CK__academic___statu__160F4887: ([status]='closed' OR [status]='current' OR [status]='planned')
+  academic_years.CK__academic_years__17F790F9: ([end_date]>[start_date])
+  attendance.CK__attendanc__statu__3E1D39E1: ([status]='leave' OR [status]='late' OR [status]='absent' OR [status]='present')
+  enrollments.CK__enrollmen__statu__2CF2ADDF: ([status]='graduated' OR [status]='left' OR [status]='transferred' OR [status]='repeat' OR [status]='promoted' OR [status]='studying')
+  exam_subjects.CK__exam_subj__total__489AC854: ([total_marks]>(0))
+  exam_subjects.CK__exam_subjects__498EEC8D: ([passing_marks]>=(0) AND [passing_marks]<=[total_marks])
+  fees.CK__fees__58D1301D: ([amount]>=(0) AND [discount]>=(0) AND [discount]<=[amount] AND [fine]>=(0))
+  institutes.CK__institutes__type__6FE99F9F: ([type]='academy' OR [type]='university' OR [type]='college' OR [type]='school')
+  payments.CK__payments__amount__5D95E53A: ([amount]>(0))
+  payments.CK__payments__paymen__5E8A0973: ([payment_method]='online' OR [payment_method]='bank' OR [payment_method]='cash')
+  payments.CK__payments__status__607251E5: ([status]='refunded' OR [status]='voided' OR [status]='received')
+  results.CK__results__51300E55: ([is_absent]=(0) OR [obtained_marks] IS NULL)
+  results.CK__results__obtaine__4F47C5E3: ([obtained_marks]>=(0))
+  staff.CK__staff__gender__02FC7413: ([gender]='other' OR [gender]='female' OR [gender]='male')
+  students.CK__students__gender__236943A5: ([gender]='other' OR [gender]='female' OR [gender]='male')
+  students.CK__students__status__25518C17: ([status]='suspended' OR [status]='graduated' OR [status]='left' OR [status]='active')
+  timetable.CK__timetable__395884C4: ([end_time]>[start_time])
+  timetable.CK__timetable__day_o__3864608B: ([day_of_week]='Sun' OR [day_of_week]='Sat' OR [day_of_week]='Fri' OR [day_of_week]='Thu' OR [day_of_week]='Wed' OR [day_of_week]='Tue' OR [day_of_week]='Mon')
+  users.CK__users__7E37BEF6: ([role]='user' OR [role]='super_admin' AND [campus_id] IS NULL OR ([role]='module_admin' OR [role]='campus_admin') AND [campus_id] IS NOT NULL)
+  users.CK__users__role__7A672E12: ([role]='user' OR [role]='module_admin' OR [role]='campus_admin' OR [role]='super_admin')
 
 ========================================================================
+Removed tables from previous SchoolMS2 database
+  AcademicSessions [REMOVED]
+  Admissions [REMOVED]
+  Assignments [REMOVED]
+  AssignmentSubmissions [REMOVED]
+  AuditLogs [REMOVED]
+  BookCopies [REMOVED]
+  BookLoans [REMOVED]
+  Books [REMOVED]
+  Campuses [REMOVED]
+  ClassSchedules [REMOVED]
+  CourseOfferings [REMOVED]
+  Courses [REMOVED]
+  Departments [REMOVED]
+  Enrollments [REMOVED]
+  ExamResults [REMOVED]
+  Exams [REMOVED]
+  ExamSchedules [REMOVED]
+  FeeInvoiceItems [REMOVED]
+  FeeInvoices [REMOVED]
+  FeeStructures [REMOVED]
+  FeeTypes [REMOVED]
+  GradingScaleDetails [REMOVED]
+  GradingScales [REMOVED]
+  Guardians [REMOVED]
+  HostelAllocations [REMOVED]
+  Hostels [REMOVED]
+  Institutions [REMOVED]
+  InstitutionTypes [REMOVED]
+  LeaveRequests [REMOVED]
+  Notices [REMOVED]
+  Payments [REMOVED]
+  Payroll [REMOVED]
+  Permissions [REMOVED]
+  Persons [REMOVED]
+  ProgramCourses [REMOVED]
+  ProgramLevels [REMOVED]
+  Programs [REMOVED]
+  RolePermissions [REMOVED]
+  Roles [REMOVED]
+  Rooms [REMOVED]
+  Sections [REMOVED]
+  Staff [REMOVED]
+  StaffAttendance [REMOVED]
+  StudentAttendance [REMOVED]
+  StudentCourses [REMOVED]
+  StudentGuardians [REMOVED]
+  Students [REMOVED]
+  StudentTransport [REMOVED]
+  Terms [REMOVED]
+  TransportRoutes [REMOVED]
+  UserRoles [REMOVED]
+  Users [REMOVED]
+  Vehicles [REMOVED]
+
 Removed tables from previous SchoolMS database
   Announcements [REMOVED]
   BookIssues [REMOVED]
@@ -1303,3 +729,4 @@ Removed columns from previous Users definition
   Users.Email [REMOVED]
   Users.Phone [REMOVED]
   Users.CreatedAt [REMOVED]
+

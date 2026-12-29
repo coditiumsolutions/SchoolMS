@@ -6,9 +6,12 @@ namespace SchoolMS.Areas.Student.Controllers;
 [Area("Student")]
 public class NotificationsController : Controller
 {
-    public IActionResult Index()
+    private readonly DbConnectionFactory _db;
+    public NotificationsController(DbConnectionFactory db) => _db = db;
+
+    public async Task<IActionResult> Index()
     {
-        var page = StudentModuleCatalog.Get("Notifications");
+        var page = await StudentModuleCatalog.GetAsync(_db, "Notifications");
         if (page is null) return NotFound();
         ViewData["Title"] = page.Title;
         ViewData["ActiveMenu"] = "Notifications";

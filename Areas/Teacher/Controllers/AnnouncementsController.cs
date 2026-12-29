@@ -6,9 +6,12 @@ namespace SchoolMS.Areas.Teacher.Controllers;
 [Area("Teacher")]
 public class AnnouncementsController : Controller
 {
-    public IActionResult Index()
+    private readonly DbConnectionFactory _db;
+    public AnnouncementsController(DbConnectionFactory db) => _db = db;
+
+    public async Task<IActionResult> Index()
     {
-        var page = TeacherModuleCatalog.Get("Announcements");
+        var page = await TeacherModuleCatalog.GetAsync(_db, "Announcements");
         if (page is null) return NotFound();
         ViewData["Title"] = page.Title;
         ViewData["ActiveMenu"] = "Announcements";

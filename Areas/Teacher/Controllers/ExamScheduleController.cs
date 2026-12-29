@@ -6,9 +6,12 @@ namespace SchoolMS.Areas.Teacher.Controllers;
 [Area("Teacher")]
 public class ExamScheduleController : Controller
 {
-    public IActionResult Index()
+    private readonly DbConnectionFactory _db;
+    public ExamScheduleController(DbConnectionFactory db) => _db = db;
+
+    public async Task<IActionResult> Index()
     {
-        var page = TeacherModuleCatalog.Get("ExamSchedule");
+        var page = await TeacherModuleCatalog.GetAsync(_db, "ExamSchedule");
         if (page is null) return NotFound();
         ViewData["Title"] = page.Title;
         ViewData["ActiveMenu"] = "ExamSchedule";
