@@ -15,39 +15,68 @@ public class RecordsController : Controller
         _crud = crud;
     }
 
-    public async Task<IActionResult> Index(string table, string? q)
+    public Task<IActionResult> Index(string table, string? q, int? campusId, int? classId) =>
+        ListAsync(table, q, campusId, classId, inactiveStudentsOnly: false);
+
+    public Task<IActionResult> Inactive(string table, string? q, int? campusId, int? classId)
+    {
+        if (!table.Equals("students", StringComparison.OrdinalIgnoreCase))
+        {
+            return Task.FromResult<IActionResult>(NotFound());
+        }
+
+        return ListAsync(table, q, campusId, classId, inactiveStudentsOnly: true);
+    }
+
+    private async Task<IActionResult> ListAsync(string table, string? q, int? campusId, int? classId, bool inactiveStudentsOnly)
     {
         var schema = SchemaCatalog.Get(table);
         if (schema is null) return NotFound();
 
-        SetPage(schema, schema.Title);
+        var title = inactiveStudentsOnly ? "Inactive Students" : schema.Name.Equals("students", StringComparison.OrdinalIgnoreCase) ? "All Students" : schema.Title;
+        var listUrl = inactiveStudentsOnly ? "/Admin/students/Inactive" : "/Admin/" + schema.Name;
+        SetPage(schema, title);
+        if (inactiveStudentsOnly)
+        {
+            ViewData["ActiveMenu"] = "inactive_students";
+        }
+
         try
         {
             var listColumns = schema.Columns.Where(c => c.ShowOnList).ToList();
             var model = new CrudListViewModel
             {
                 Table = schema.Name,
-                Title = schema.Title,
+                ListUrl = listUrl,
+                Title = title,
                 Singular = schema.Singular,
                 Query = q,
+                CampusId = campusId,
+                ClassId = classId,
                 ReadOnly = schema.ReadOnly,
                 Columns = listColumns.Select(c => c.Name).ToList(),
                 ColumnLabels = listColumns.Select(DisplayLabel).ToList(),
-                Records = await _crud.GetAllAsync(schema, q)
+                Records = await _crud.GetAllAsync(schema, q, campusId, classId, inactiveStudentsOnly)
             };
+            await FillListFiltersAsync(schema, model);
             return View("~/Areas/Admin/Views/Records/Index.cshtml", model);
         }
         catch (Exception ex)
         {
-            ViewData["Error"] = "Unable to load " + schema.Title.ToLowerInvariant() + " from the database. " + ex.Message;
-            return View("~/Areas/Admin/Views/Records/Index.cshtml", new CrudListViewModel
+            ViewData["Error"] = "Unable to load " + title.ToLowerInvariant() + " from the database. " + ex.Message;
+            var model = new CrudListViewModel
             {
                 Table = schema.Name,
-                Title = schema.Title,
+                ListUrl = listUrl,
+                Title = title,
                 Singular = schema.Singular,
                 Query = q,
+                CampusId = campusId,
+                ClassId = classId,
                 ReadOnly = schema.ReadOnly
-            });
+            };
+            try { await FillListFiltersAsync(schema, model); } catch { }
+            return View("~/Areas/Admin/Views/Records/Index.cshtml", model);
         }
     }
 
@@ -74,6 +103,10 @@ public class RecordsController : Controller
         var schema = SchemaCatalog.Get(table);
         if (schema is null || schema.ReadOnly) return NotFound();
         SetPage(schema, "Add " + schema.Singular);
+        if (schema.Name.Equals("students", StringComparison.OrdinalIgnoreCase))
+        {
+            ViewData["ActiveMenu"] = "add_student";
+        }
         return View("~/Areas/Admin/Views/Records/Create.cshtml", await BuildFormAsync(schema, null, isEdit: false));
     }
 
@@ -84,6 +117,10 @@ public class RecordsController : Controller
         var schema = SchemaCatalog.Get(table);
         if (schema is null || schema.ReadOnly) return NotFound();
         SetPage(schema, "Add " + schema.Singular);
+        if (schema.Name.Equals("students", StringComparison.OrdinalIgnoreCase))
+        {
+            ViewData["ActiveMenu"] = "add_student";
+        }
         model.Table = schema.Name;
         model.Title = schema.Title;
         model.Singular = schema.Singular;
@@ -302,6 +339,18 @@ public class RecordsController : Controller
         ViewData["Schema"] = schema;
     }
 
+    private async Task FillListFiltersAsync(SchemaTable schema, CrudListViewModel model)
+    {
+        if (!schema.Name.Equals("enrollments", StringComparison.OrdinalIgnoreCase) &&
+            !schema.Name.Equals("students", StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        model.Campuses = await _crud.GetLookupAsync("campuses", model.CampusId?.ToString());
+        model.Classes = await _crud.GetEnrollmentClassOptionsAsync();
+    }
+
     internal static string DisplayLabel(SchemaColumn column)
     {
         if (column.FkTable is not null && column.Label.EndsWith(" ID", StringComparison.OrdinalIgnoreCase))
@@ -315,9 +364,10 @@ public class RecordsController : Controller
     private static string? DefaultFormValue(SchemaColumn column) => column.ClrKind switch
     {
         "bool" => column.Name is "IsActive" or "is_active" or "is_enabled" or "is_core" ? "true" : "false",
-        "date" => DateTime.Today.ToString("yyyy-MM-dd"),
-        "datetime" => DateTime.Now.ToString("yyyy-MM-ddTHH:mm"),
-        _ when column.Options.Length > 0 => column.Options.Contains("Active") ? "Active" : column.Options.Contains("Pending") ? "Pending" : column.Options.Contains("Enrolled") ? "Enrolled" : column.Options.Contains("Unpaid") ? "Unpaid" : column.Options[0],
+        "date" => column.IsNullable ? null : DateTime.Today.ToString("yyyy-MM-dd"),
+        "datetime" => column.IsNullable ? null : DateTime.Now.ToString("yyyy-MM-ddTHH:mm"),
+        _ when column.Options.Length > 0 && column.IsNullable => null,
+        _ when column.Options.Length > 0 => column.Options.Contains("active") ? "active" : column.Options.Contains("Active") ? "Active" : column.Options.Contains("Pending") ? "Pending" : column.Options.Contains("Enrolled") ? "Enrolled" : column.Options.Contains("Unpaid") ? "Unpaid" : column.Options[0],
         _ => null
     };
 

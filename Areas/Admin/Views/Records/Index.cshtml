@@ -4,17 +4,24 @@
     var schema = (SchemaTable)ViewData["Schema"]!;
 }
 
-<nav aria-label="breadcrumb">
+@{
+    var enrollmentsPage = Model.Table == "enrollments";
+    var compactListPage = enrollmentsPage || Model.Table == "students";
+}
+<nav aria-label="breadcrumb" class="@(compactListPage ? "enrollments-compact" : "")">
     <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="/Admin/Dashboard">Dashboard</a></li>
         <li class="breadcrumb-item active">@Model.Title</li>
     </ol>
 </nav>
 
-<div class="page-head">
+<div class="page-head @(compactListPage ? "enrollments-compact" : "")">
     <div>
         <h1><i class="bi bi-table me-2"></i>@Model.Title</h1>
-        <p>Manage @Model.Title.ToLowerInvariant() records from the EMS database.</p>
+        @if (!compactListPage)
+        {
+            <p>Manage @Model.Title.ToLowerInvariant() records from the EMS database.</p>
+        }
     </div>
     @if (!Model.ReadOnly)
     {
@@ -37,11 +44,42 @@
     <div class="alert alert-danger">@loadError</div>
 }
 
-<div class="table-card">
-    <form class="toolbar" method="get" action="/Admin/@Model.Table">
+<div class="table-card @(compactListPage ? "enrollments-grid" : "")">
+    <form class="toolbar @(compactListPage ? "enrollments-toolbar" : "")" method="get" action="@(string.IsNullOrWhiteSpace(Model.ListUrl) ? "/Admin/" + Model.Table : Model.ListUrl)">
         <input class="form-control" name="q" value="@Model.Query" placeholder="Search @Model.Title.ToLowerInvariant()" />
+        @if (compactListPage)
+        {
+            <select class="form-select" name="campusId" id="enrollmentCampusFilter" aria-label="Campus">
+                <option value="">All campuses</option>
+                @foreach (var campus in Model.Campuses)
+                {
+                    if (campus.Value == Model.CampusId?.ToString())
+                    {
+                        <option value="@campus.Value" selected>@campus.Text</option>
+                    }
+                    else
+                    {
+                        <option value="@campus.Value">@campus.Text</option>
+                    }
+                }
+            </select>
+            <select class="form-select" name="classId" id="enrollmentClassFilter" aria-label="Class">
+                <option value="">All classes</option>
+                @foreach (var classOption in Model.Classes)
+                {
+                    if (classOption.Value == Model.ClassId?.ToString())
+                    {
+                        <option value="@classOption.Value" data-campus="@classOption.CampusId" selected>@classOption.Text</option>
+                    }
+                    else
+                    {
+                        <option value="@classOption.Value" data-campus="@classOption.CampusId">@classOption.Text</option>
+                    }
+                }
+            </select>
+        }
         <button class="btn btn-navy" type="submit">Filter</button>
-        <a class="btn btn-soft" href="/Admin/@Model.Table">Reset</a>
+        <a class="btn btn-soft" href="@(string.IsNullOrWhiteSpace(Model.ListUrl) ? "/Admin/" + Model.Table : Model.ListUrl)">Reset</a>
     </form>
 
     <div class="table-responsive">

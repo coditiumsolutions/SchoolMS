@@ -16,17 +16,23 @@ public sealed class CrudRepository
         _db = db;
     }
 
-    public async Task<List<CrudRecord>> GetAllAsync(SchemaTable table, string? query)
+    public async Task<List<CrudRecord>> GetAllAsync(SchemaTable table, string? query, int? campusId = null, int? classId = null, bool inactiveStudentsOnly = false)
     {
         var records = new List<CrudRecord>();
         await using var connection = _db.Create();
         await connection.OpenAsync();
 
-        var sql = BuildSelectSql(table, includeSearch: true);
+        var sql = BuildSelectSql(table, includeSearch: true, inactiveStudentsOnly);
         await using var command = new SqlCommand(sql, connection);
         var trimmed = string.IsNullOrWhiteSpace(query) ? null : query.Trim();
         command.Parameters.AddWithValue("@Query", (object?)trimmed ?? DBNull.Value);
         command.Parameters.AddWithValue("@Like", trimmed is null ? DBNull.Value : "%" + trimmed + "%");
+        if (table.Name.Equals("enrollments", StringComparison.OrdinalIgnoreCase) ||
+            table.Name.Equals("students", StringComparison.OrdinalIgnoreCase))
+        {
+            command.Parameters.AddWithValue("@CampusId", campusId is > 0 ? campusId.Value : DBNull.Value);
+            command.Parameters.AddWithValue("@ClassId", classId is > 0 ? classId.Value : DBNull.Value);
+        }
 
         await using var reader = await command.ExecuteReaderAsync();
         while (await reader.ReadAsync())
@@ -44,7 +50,7 @@ public sealed class CrudRepository
 
         await using var connection = _db.Create();
         await connection.OpenAsync();
-        var sql = BuildSelectSql(table, includeSearch: false) + " WHERE " + KeyPredicate(table, "t") + ";";
+        var sql = BuildSelectSql(table, includeSearch: false, inactiveStudentsOnly: false) + " WHERE " + KeyPredicate(table, "t") + ";";
         await using var command = new SqlCommand(sql, connection);
         BindKeys(command, table, keys);
 
@@ -179,6 +185,31 @@ public sealed class CrudRepository
         return items;
     }
 
+    public async Task<List<EnrollmentClassOption>> GetEnrollmentClassOptionsAsync()
+    {
+        var items = new List<EnrollmentClassOption>();
+        await using var connection = _db.Create();
+        await connection.OpenAsync();
+        await using var command = new SqlCommand("""
+            SELECT x.id, x.name + N'-' + x.section + N' · ' + ISNULL(c.name, N''), x.campus_id
+            FROM dbo.classes x
+            LEFT JOIN dbo.campuses c ON c.id = x.campus_id
+            ORDER BY c.name, x.name, x.section;
+            """, connection);
+        await using var reader = await command.ExecuteReaderAsync();
+        while (await reader.ReadAsync())
+        {
+            items.Add(new EnrollmentClassOption
+            {
+                Value = Convert.ToString(reader.GetValue(0), CultureInfo.InvariantCulture) ?? "",
+                Text = reader.IsDBNull(1) ? "" : reader.GetString(1),
+                CampusId = reader.GetInt32(2)
+            });
+        }
+
+        return items;
+    }
+
     public Dictionary<string, string?>? ParseId(SchemaTable table, string? id)
     {
         if (string.IsNullOrWhiteSpace(id)) return null;
@@ -196,7 +227,7 @@ public sealed class CrudRepository
     public string RecordId(SchemaTable table, CrudRecord record) =>
         string.Join("-", table.PrimaryKeys.Select(pk => record.Raw(pk)));
 
-    private string BuildSelectSql(SchemaTable table, bool includeSearch)
+    private string BuildSelectSql(SchemaTable table, bool includeSearch, bool inactiveStudentsOnly)
     {
         var selectParts = new List<string>();
         var joins = new List<string>();
@@ -221,17 +252,45 @@ public sealed class CrudRepository
             }
         }
 
+        var enrollmentJoin = table.Name.Equals("enrollments", StringComparison.OrdinalIgnoreCase)
+            ? "LEFT JOIN dbo.classes enrollment_class ON enrollment_class.id = t.class_id"
+            : "";
+
         var sql = $"""
             SELECT {string.Join(", ", selectParts)}
             FROM dbo.[{table.Name}] t
             {string.Join(Environment.NewLine, joins)}
+            {enrollmentJoin}
             """;
 
         if (includeSearch)
         {
+            var enrollmentFilter = table.Name.Equals("enrollments", StringComparison.OrdinalIgnoreCase)
+                ? """
+                  AND (@CampusId IS NULL OR enrollment_class.campus_id = @CampusId)
+                  AND (@ClassId IS NULL OR t.class_id = @ClassId)
+                  """
+                : "";
+            var studentFilter = table.Name.Equals("students", StringComparison.OrdinalIgnoreCase)
+                ? """
+                  AND (@CampusId IS NULL OR t.campus_id = @CampusId)
+                  AND (@ClassId IS NULL OR EXISTS (
+                      SELECT 1
+                      FROM dbo.enrollments student_enrollment
+                      WHERE student_enrollment.student_id = t.id
+                        AND student_enrollment.class_id = @ClassId
+                  ))
+                  """
+                : "";
+            var inactiveFilter = inactiveStudentsOnly && table.Name.Equals("students", StringComparison.OrdinalIgnoreCase)
+                ? "AND t.status <> N'active'"
+                : "";
             sql += $"""
 
                 WHERE (@Query IS NULL OR {string.Join(" OR ", searchParts)})
+                {enrollmentFilter}
+                {studentFilter}
+                {inactiveFilter}
                 ORDER BY {string.Join(", ", table.PrimaryKeys.Select(pk => "t.[" + pk + "]"))};
                 """;
         }

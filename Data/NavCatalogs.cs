@@ -43,7 +43,9 @@ public static class AdminNavCatalog
         ]),
         new("Students", "Student Management", "/Admin/students", "bi-mortarboard",
         [
-            new("students", "Students", "/Admin/students", "bi-person"),
+            new("students", "All Students", "/Admin/students", "bi-person"),
+            new("inactive_students", "Inactive Students", "/Admin/students/Inactive", "bi-person-dash"),
+            new("add_student", "Add Student", "/Admin/students/Create", "bi-person-plus"),
             new("enrollments", "Enrollments", "/Admin/enrollments", "bi-journal-check")
         ]),
         new("Fees", "Fee Management", "/Admin/fees", "bi-cash-stack",
@@ -76,11 +78,11 @@ public static class AdminNavCatalog
     public static readonly NavMain[] Main =
     [
         new("Dashboard", "Dashboard", "/Admin/Dashboard", [Section("Dashboard")]),
-        new("School", "Institution Setup", "/Admin/institutes", [Section("School")]),
         new("Students", "Student Management", "/Admin/students", [Section("Students")]),
         new("Fees", "Fee Management", "/Admin/fees", [Section("Fees")]),
-        new("Modules", "Modules", "/Admin/users",
+        new("Modules", "Modules", "/Admin/institutes",
         [
+            Section("School"),
             Section("Staff"),
             Section("Attendance"),
             Section("Exams"),

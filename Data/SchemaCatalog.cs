@@ -151,7 +151,7 @@ public static class SchemaCatalog
             ReferencedBy = [],
             Columns =
             [
-                new SchemaColumn { Name = "id", Label = "Id", SqlType = "int", ClrKind = "int", IsNullable = false, IsIdentity = true, IsComputed = false, IsPrimaryKey = true, MaxLength = null, FkTable = null, FkColumn = null, Options = [], OptionLabels = [], HideOnForm = true, IsPassword = false, ShowOnList = true },
+                new SchemaColumn { Name = "id", Label = "Id", SqlType = "int", ClrKind = "int", IsNullable = false, IsIdentity = true, IsComputed = false, IsPrimaryKey = true, MaxLength = null, FkTable = null, FkColumn = null, Options = [], OptionLabels = [], HideOnForm = true, IsPassword = false, ShowOnList = false },
                 new SchemaColumn { Name = "student_id", Label = "Student Id", SqlType = "int", ClrKind = "int", IsNullable = false, IsIdentity = false, IsComputed = false, IsPrimaryKey = false, MaxLength = null, FkTable = "students", FkColumn = "id", Options = [], OptionLabels = [], HideOnForm = false, IsPassword = false, ShowOnList = true },
                 new SchemaColumn { Name = "class_id", Label = "Class Id", SqlType = "int", ClrKind = "int", IsNullable = false, IsIdentity = false, IsComputed = false, IsPrimaryKey = false, MaxLength = null, FkTable = "classes", FkColumn = "id", Options = [], OptionLabels = [], HideOnForm = false, IsPassword = false, ShowOnList = true },
                 new SchemaColumn { Name = "roll_no", Label = "Roll No", SqlType = "nvarchar", ClrKind = "string", IsNullable = true, IsIdentity = false, IsComputed = false, IsPrimaryKey = false, MaxLength = 20, FkTable = null, FkColumn = null, Options = [], OptionLabels = [], HideOnForm = false, IsPassword = false, ShowOnList = true },

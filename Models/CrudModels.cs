@@ -28,13 +28,25 @@ public sealed class CrudRecord
 public sealed class CrudListViewModel
 {
     public string Table { get; set; } = string.Empty;
+    public string ListUrl { get; set; } = string.Empty;
     public string Title { get; set; } = string.Empty;
     public string Singular { get; set; } = string.Empty;
     public string? Query { get; set; }
+    public int? CampusId { get; set; }
+    public int? ClassId { get; set; }
     public bool ReadOnly { get; set; }
     public List<string> Columns { get; set; } = [];
     public List<string> ColumnLabels { get; set; } = [];
     public List<CrudRecord> Records { get; set; } = [];
+    public List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> Campuses { get; set; } = [];
+    public List<EnrollmentClassOption> Classes { get; set; } = [];
+}
+
+public sealed class EnrollmentClassOption
+{
+    public string Value { get; set; } = string.Empty;
+    public string Text { get; set; } = string.Empty;
+    public int CampusId { get; set; }
 }
 
 public sealed class CrudFormViewModel

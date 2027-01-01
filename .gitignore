@@ -31,3 +31,17 @@ dbconnection.txt
 Thumbs.db
 Desktop.ini
 .DS_Store
+
+## Local deploy copies and helper scripts
+live_school/
+live_school_nav/
+live_mcp/
+live_mcp_anon/
+live_mcp_redeploy/
+mcp_patch/
+mcp_redeploy_stage/
+live_school.rar
+live_mcp.zip
+mcp_patch.zip
+mcp_redeploy.zip
+jump_winrm.ps1

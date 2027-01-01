@@ -22,11 +22,10 @@
                     <button class="icon-btn mobile-toggle" id="sidebarToggle" type="button"><i class="bi bi-list"></i></button>
                     <img src="~/images/logo.svg" alt="SchoolMS" width="36" height="36" />
                     <div>
-                        <strong>Coditium International School</strong>
+                        <strong>Education Management</strong>
                     </div>
                 </div>
                 <div class="header-right">
-                    <span class="session-chip"><i class="bi bi-calendar3"></i> EMS</span>
                     <a class="icon-btn" href="/Admin/modules" title="Modules"><i class="bi bi-bell"></i><span class="dot"></span></a>
                     <div class="dropdown">
                         <button class="user-chip dropdown-toggle" data-bs-toggle="dropdown" type="button">
@@ -45,13 +44,6 @@
             <partial name="_AdminSubnav" />
         </div>
         <aside class="app-sidebar" id="appSidebar">
-            <div class="sidebar-brand">
-                <img src="~/images/logo.svg" alt="SchoolMS" />
-                <div>
-                    <strong>SchoolMS</strong>
-                    <span>Admin Portal</span>
-                </div>
-            </div>
             <nav class="sidebar-nav">
                 <div class="menu-label">@current.Text</div>
                 @foreach (var link in current.Links)
@@ -59,7 +51,6 @@
                     <a class="menu-link @Act(link.Key)" href="@link.Url"><i class="bi @link.Icon"></i> @link.Text</a>
                 }
 
-                <div class="menu-label">Account</div>
                 <a class="menu-link" href="/Account/Logout"><i class="bi bi-box-arrow-right"></i> Logout</a>
             </nav>
         </aside>

@@ -229,3 +229,24 @@ document.querySelectorAll("[data-demo-save]").forEach(function (form) {
         showToast(form.getAttribute("data-demo-save") || "Saved in demo mode.");
     });
 });
+
+(function () {
+    const campus = document.getElementById("enrollmentCampusFilter");
+    const classFilter = document.getElementById("enrollmentClassFilter");
+    if (!campus || !classFilter) return;
+
+    function syncClassOptions() {
+        const campusId = campus.value;
+        Array.from(classFilter.options).forEach(function (option) {
+            if (!option.value) return;
+            const matches = !campusId || option.getAttribute("data-campus") === campusId;
+            option.hidden = !matches;
+            option.disabled = !matches;
+        });
+        const selected = classFilter.selectedOptions[0];
+        if (selected && selected.disabled) classFilter.value = "";
+    }
+
+    campus.addEventListener("change", syncClassOptions);
+    syncClassOptions();
+})();

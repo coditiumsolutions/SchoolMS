@@ -6,15 +6,22 @@ public sealed class DbConnectionFactory
 {
     public string ConnectionString { get; }
 
-    public DbConnectionFactory(IWebHostEnvironment environment)
+    public DbConnectionFactory(IWebHostEnvironment environment, IConfiguration configuration)
     {
-        ConnectionString = Load(environment.ContentRootPath);
+        ConnectionString = Load(environment.ContentRootPath, configuration);
     }
 
     public SqlConnection Create() => new(ConnectionString);
 
-    public static string Load(string contentRoot)
+    public static string Load(string contentRoot, IConfiguration? configuration = null)
     {
+        var configured = configuration?.GetConnectionString("SchoolMSConnection")
+            ?? configuration?.GetConnectionString("DefaultConnection");
+        if (!string.IsNullOrWhiteSpace(configured))
+        {
+            return configured;
+        }
+
         var path = Path.Combine(contentRoot, "dbconnection.txt");
         if (!File.Exists(path))
         {

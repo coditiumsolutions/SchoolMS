@@ -6,7 +6,7 @@
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="/Admin/Dashboard">Dashboard</a></li>
-        <li class="breadcrumb-item"><a href="/Admin/@Model.Table">@Model.Title</a></li>
+        <li class="breadcrumb-item"><a href="/Admin/@Model.Table">@(Model.Table == "students" ? "All Students" : Model.Title)</a></li>
         <li class="breadcrumb-item active">Add @Model.Singular</li>
     </ol>
 </nav>
@@ -14,7 +14,7 @@
 <div class="page-head">
     <div>
         <h1><i class="bi bi-plus-lg me-2"></i>Add @Model.Singular</h1>
-        <p>Create a new @Model.Singular.ToLowerInvariant() record in the @Model.Title table.</p>
+        <p>@(Model.Table == "students" ? "Enter admission details and save the student record." : "Create a new " + Model.Singular.ToLowerInvariant() + " record in the " + Model.Title + " table.")</p>
     </div>
 </div>
 
