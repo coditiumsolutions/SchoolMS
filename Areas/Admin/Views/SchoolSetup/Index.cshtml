@@ -1,0 +1,50 @@
+@model SchoolSetupViewModel
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/Admin/Dashboard">Dashboard</a></li>
+        <li class="breadcrumb-item active">School Setup</li>
+    </ol>
+</nav>
+
+<div class="page-head">
+    <div>
+        <h1>School Setup</h1>
+        <p>Update the top navbar title and the side navbar image.</p>
+    </div>
+</div>
+
+@if (TempData["SetupMessage"] is string message)
+{
+    <div class="alert alert-success">@message</div>
+}
+@if (TempData["SetupError"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+<div class="form-card mb-3">
+    <h2 class="mb-3">Top Navbar Title</h2>
+    <form asp-action="Save" method="post">
+        <div class="mb-3">
+            <label class="form-label" for="headerTitle">Title like Education Management</label>
+            <input class="form-control" id="headerTitle" name="headerTitle" value="@Model.HeaderTitle" maxlength="80" required />
+        </div>
+        <button class="btn btn-navy" type="submit">Save Title</button>
+    </form>
+</div>
+
+<div class="form-card">
+    <h2 class="mb-3">Side Navbar Image</h2>
+    <p class="muted mb-3">This image appears above the side navbar links. New images are stored in the <strong>schoolsetup</strong> folder.</p>
+    <div class="schoolsetup-preview mb-3">
+        <img src="@Model.SidebarImageUrl" alt="Current side navbar image" />
+    </div>
+    <form asp-action="AddImage" method="post" enctype="multipart/form-data">
+        <div class="mb-3">
+            <label class="form-label" for="sidebarImage">Add image</label>
+            <input class="form-control" id="sidebarImage" name="sidebarImage" type="file" accept=".png,.jpg,.jpeg,.webp,.gif,.svg,image/*" required />
+        </div>
+        <button class="btn btn-navy" type="submit">Add Image</button>
+    </form>
+</div>

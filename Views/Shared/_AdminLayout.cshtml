@@ -1,7 +1,10 @@
+@inject SchoolSetupStore SchoolSetup
 @{
     var active = ViewData["ActiveMenu"]?.ToString() ?? "";
     string Act(string key) => active == key ? "active" : "";
     var current = AdminNavCatalog.Current(active);
+    var setup = SchoolSetup.Get();
+    var sidebarImageUrl = SchoolSetup.GetSidebarImageUrl();
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -22,7 +25,7 @@
                     <button class="icon-btn mobile-toggle" id="sidebarToggle" type="button"><i class="bi bi-list"></i></button>
                     <img src="~/images/logo.svg" alt="SchoolMS" width="36" height="36" />
                     <div>
-                        <strong>Education Management</strong>
+                        <strong>@setup.HeaderTitle</strong>
                     </div>
                 </div>
                 <div class="header-right">
@@ -34,6 +37,7 @@
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end">
                             <li><a class="dropdown-item" href="/Admin/Profile">My Profile</a></li>
+                            <li><a class="dropdown-item" href="/Admin/SchoolSetup">School Setup</a></li>
                             <li><a class="dropdown-item" href="/Admin/ChangePassword">Change Password</a></li>
                             <li><hr class="dropdown-divider" /></li>
                             <li><a class="dropdown-item" href="/Account/Logout">Logout</a></li>
@@ -43,7 +47,7 @@
             </header>
             <partial name="_AdminSubnav" />
         </div>
-        <aside class="app-sidebar" id="appSidebar">
+        <aside class="app-sidebar" id="appSidebar" style="background-image: url('@sidebarImageUrl')">
             <nav class="sidebar-nav">
                 <div class="menu-label">@current.Text</div>
                 @foreach (var link in current.Links)

@@ -4,9 +4,11 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddSingleton<DbConnectionFactory>();
+builder.Services.AddSingleton<SchoolSetupStore>();
 builder.Services.AddScoped<CrudRepository>();
 
 var app = builder.Build();
+app.Services.GetRequiredService<SchoolSetupStore>().EnsureReady();
 
 if (!app.Environment.IsDevelopment())
 {

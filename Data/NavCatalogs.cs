@@ -71,6 +71,7 @@ public static class AdminNavCatalog
         new("System", "System", "/Admin/Profile", "bi-gear",
         [
             new("Profile", "My Profile", "/Admin/Profile", "bi-person-circle"),
+            new("SchoolSetup", "School Setup", "/Admin/SchoolSetup", "bi-building-gear"),
             new("ChangePassword", "Change Password", "/Admin/ChangePassword", "bi-key")
         ])
     ];
